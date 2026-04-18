@@ -1,0 +1,69 @@
+image: registry.gitlab.com/emailmeter/client-frontend/node-puppeteer:12.13.1-stretch-slim
+
+before_script:
+  - export NODE_ENV='staging' HOSTING='basic-staging' APP_URL="https://emb-staging.emailmeter.com/"
+  - if [ "$CI_COMMIT_REF_NAME" == 'master' ]; then export NODE_ENV='production' HOSTING='basic-production' APP_URL="https://secure.emailmeter.com/"; fi
+
+
+stages:
+  - install-dependencies
+  - build
+  - test
+  - deploy
+
+
+install-dependencies:
+  stage: install-dependencies
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+      - dist/
+  script:
+    - unset NODE_ENV
+    - npm ci
+
+
+build:
+  stage: build
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+      - dist/
+  script:
+    - npm run cleanup
+    - npm run build-test
+    - rm -rf .cache/
+    - npm run build
+
+
+test:
+  stage: test
+  except:
+    - master
+  retry: 1
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+      - dist/
+  script:
+    - npm run lint
+    - npm run test
+
+
+deploy:
+  stage: deploy
+  only:
+    - dev
+    - master
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+      - dist/
+    policy: pull
+  script:
+    - npm run firebase-cli -- -P ${NODE_ENV} deploy --token ${FIREBASE_KEY} --only "hosting:${HOSTING}"
+    - bin/upload_sourcemap

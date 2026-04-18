@@ -1,0 +1,20 @@
+{
+    "urls": {
+        "referral": "http://localhost:8021/referral",
+        "report": "http://localhost:8021/report",
+        "reportWeekly": "http://localhost:8021/report/weekly",
+        "reportMonthly": "http://localhost:8021/report/monthly",
+        "reportCustom": "http://localhost:8021/report/custom",
+        "settingsGeneral": "http://localhost:8021/settings/general",
+        "settings": "http://localhost:8021/settings",
+        "upgrade": "http://localhost:8021/get-premium",
+        "getPremiumPay": "http://localhost:8021/checkout/pay",
+        "account": "http://localhost:8021/account",
+        "cancelled": "http://localhost:8021/cancelled",
+        "team": "http://localhost:8021/team",
+        "teamManagement": "http://localhost:8021/settings/team-management",
+        "yearly2022": "http://localhost:8021/year22",
+        "yearly2022loading": "http://localhost:8021/year22/loading",
+        "customMetrics": "http://localhost:8021/custom-metrics"
+    }
+}

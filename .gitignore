@@ -1,0 +1,10 @@
+.npm
+.vscode
+.cache
+.firebase
+npm-debug.log*
+firebase-debug.log*
+.DS_Store
+node_modules/
+coverage/
+dist/

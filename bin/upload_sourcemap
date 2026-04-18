@@ -1,0 +1,15 @@
+#!/bin/bash
+
+BUGSNAG_KEY=$(grep BUGSNAG_KEY .env.$NODE_ENV | cut -d '=' -f2)
+MAIN_JS_PATH=$(find dist/basic -name "app.*.js")
+MAIN_SM_PATH=$(find dist/basic -name "app.*.js.map")
+MINIFIED_URL=${APP_URL}$(basename $MAIN_JS_PATH)
+
+
+curl https://upload.bugsnag.com/ \
+   -F apiKey=$BUGSNAG_KEY \
+   -F appVersion=$CI_COMMIT_SHORT_SHA \
+   -F minifiedUrl=$MINIFIED_URL \
+   -F sourceMap="@$MAIN_SM_PATH" \
+   -F minifiedFile="@$MAIN_JS_PATH" \
+   -F overwrite=true

@@ -1,0 +1,94 @@
+@tailwind utilities;
+
+@import './variables';
+@import '~emailmeter-theme/theme/main';
+@import '~bulma-switch/dist/css/bulma-switch';
+@import '~bulma-tooltip/src/sass/index';
+@import '~bulma-checkradio/dist/css/bulma-checkradio';
+
+@import url('https://fonts.googleapis.com/css?family=Inter:100,200,300,400,500,600,700,800,900&display=swap');
+@import '~emailmeter-theme/fonts/em-icons/em-icons';
+
+@import './theme';
+
+@import './vue_datepicker';
+
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+#emailmeter-app {
+    display: flex;
+    min-height: calc(100vh - #{$navbar-height});
+    flex-direction: column;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.main-container {
+    @include desktop {
+        margin-left: $sidemenu-width;
+        height: calc(100vh - #{$navbar-height});
+
+        &.has-top-bar {
+            height: calc(100vh - #{$navbar-height + $topbar-height});
+        }
+    }
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    transition: margin-top 0.5s;
+
+    section {
+        @include mobile {
+            padding: 0.8rem;
+        }
+        max-width: 1200px;
+        width: 100%;
+        margin: 0 auto;
+        flex: 1;
+    }
+}
+
+#crisp-chatbox > div:nth-child(1) > a {
+    @include touch {
+        margin-bottom: 4.5rem !important;
+    }
+}
+
+.tabs {
+    background-color: rgba(33, 37, 41, 0.9);
+    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
+    font-size: $size-8;
+}
+
+p {
+    &:not(:last-child) {
+        margin-bottom: 0.5rem;
+    }
+}
+
+.has-top-bar {
+    .navbar {
+        top: $topbar-height !important;
+    }
+
+    #main-menu {
+        min-height: calc(100vh - #{($navbar-height + $topbar-height)}) !important;
+    }
+
+    + .notification {
+        top: calc(#{($navbar-height + $topbar-height)}) !important;
+    }
+
+    .main-container {
+        margin-top: $topbar-height !important;
+        min-height: calc(100vh - #{($navbar-height + $topbar-height)}) !important;
+    }
+}
+
+.button {
+    // Override bulma
+    font-family: 'Inter', sans-serif !important;
+}

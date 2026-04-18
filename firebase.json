@@ -1,0 +1,255 @@
+{
+  "hosting": [
+    {
+      "public": "dist/basic",
+      "target": "basic-staging",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "redirects": [
+        {
+          "source": "/signup/*",
+          "destination": "https://backend-staging.emailmeter.com/signup",
+          "type": 302
+        },
+        {
+          "source": "/signup",
+          "destination": "https://backend-staging.emailmeter.com/signup",
+          "type": 302
+        },
+        {
+          "source": "/login/*",
+          "destination": "https://backend-staging.emailmeter.com/login/basic",
+          "type": 302
+        },
+        {
+          "source": "/login",
+          "destination": "https://backend-staging.emailmeter.com/login/basic",
+          "type": 302
+        },
+        {
+          "source": "/accept-invitation/:invitationId/",
+          "destination": "https://backend-staging.emailmeter.com/accept-invitation/:invitationId/",
+          "type": 302
+        },
+        {
+          "source": "/ref/:refId",
+          "destination": "https://backend-staging.emailmeter.com/ref/:refId/",
+          "type": 302
+        },
+        {
+          "source": "/logout",
+          "destination": "https://backend-staging.emailmeter.com/logout",
+          "type": 302
+        },
+        {
+          "source": "/share",
+          "destination": "https://backend-staging.emailmeter.com/api/social-share/good-news",
+          "type": 302
+        },
+        {
+          "source": "/share/referral",
+          "destination": "https://backend-staging.emailmeter.com/api/social-share/referral",
+          "type": 302
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "max-age=0, no-cache, no-store, must-revalidate"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(eot|otf|ttf|ttc|woff|woff2|font.css)",
+          "headers": [
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(js|css)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "max-age=2628000"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(jpg|jpeg|gif|png|svg|ico|webp)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "max-age=31536000"
+            }
+          ]
+        },
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "script-src 'self' backend-staging.emailmeter.com sessions.bugsnag.com js.stripe.com https://www.googletagmanager.com https://sibautomation.com https://www.google-analytics.com https://client.crisp.chat https://connect.facebook.net https://baremetrics-barecancel.baremetrics.com 'unsafe-inline'; frame-ancestors 'none';"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "1; mode=block"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "no-referrer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "public": "dist/basic",
+      "target": "basic-production",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "**/*.map"
+      ],
+      "redirects": [
+        {
+          "source": "/signup/*",
+          "destination": "https://backend.emailmeter.com/signup",
+          "type": 302
+        },
+        {
+          "source": "/signup",
+          "destination": "https://backend.emailmeter.com/signup",
+          "type": 302
+        },
+        {
+          "source": "/login/*",
+          "destination": "https://backend.emailmeter.com/login/basic",
+          "type": 302
+        },
+        {
+          "source": "/login",
+          "destination": "https://backend.emailmeter.com/login/basic",
+          "type": 302
+        },
+        {
+          "source": "/accept-invitation/:invitationId/",
+          "destination": "https://backend.emailmeter.com/accept-invitation/:invitationId/",
+          "type": 302
+        },
+        {
+          "source": "/ref/:refId",
+          "destination": "https://backend.emailmeter.com/ref/:refId/",
+          "type": 302
+        },
+        {
+          "source": "/logout",
+          "destination": "https://backend.emailmeter.com/logout",
+          "type": 302
+        },
+        {
+          "source": "/share",
+          "destination": "https://backend.emailmeter.com/api/social-share/good-news",
+          "type": 302
+        },
+        {
+          "source": "/share/referral",
+          "destination": "https://backend.emailmeter.com/api/social-share/referral",
+          "type": 302
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "max-age=0, no-cache, no-store, must-revalidate"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(eot|otf|ttf|ttc|woff|woff2|font.css)",
+          "headers": [
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(js|css)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "max-age=2628000"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(jpg|jpeg|gif|png|svg|ico|webp)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "max-age=31536000"
+            }
+          ]
+        },
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "script-src 'self' backend.emailmeter.com sessions.bugsnag.com js.stripe.com https://www.googletagmanager.com https://sibautomation.com https://www.google-analytics.com https://client.crisp.chat https://connect.facebook.net https://baremetrics-barecancel.baremetrics.com 'unsafe-inline'; frame-ancestors 'none';"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "1; mode=block"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "no-referrer"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

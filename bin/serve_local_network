@@ -1,0 +1,6 @@
+#!/bin/bash
+
+LOCAL_IP=$(ipconfig getifaddr en0)
+
+
+ENDPOINT="http://$LOCAL_IP:8022" npm run serve

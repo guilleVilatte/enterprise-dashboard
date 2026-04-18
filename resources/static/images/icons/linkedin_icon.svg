@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 53.2 (72643) - https://sketchapp.com -->
+    <title>In-White-48px-TM</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <polygon id="path-1" points="0 0 21 0 21 23 0 23"></polygon>
+    </defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Artboard" transform="translate(-1365.000000, -834.000000)">
+            <g id="Share-card" transform="translate(480.000000, 727.000000)">
+                <g id="Share-on-Linkedin" transform="translate(875.000000, 99.000000)">
+                    <g id="In-White-48px-TM" transform="translate(9.000000, 7.000000)">
+                        <mask id="mask-2" fill="white">
+                            <use xlink:href="#path-1"></use>
+                        </mask>
+                        <g id="Mask"></g>
+                        <image mask="url(#mask-2)" x="1.82608696" y="1" width="22.826087" height="20" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADsAAAAwCAYAAACv4gJwAAAAAXNSR0IArs4c6QAAAplJREFUaAXtWj1PwzAQdVGF2k5dYUJMSGydmZiZWdmQmBB/ASY2kJjYQWJH/AlEN8Q/AP5AW4UO5T1RVyHNnR01cdK0J1mO757tez774n6YyWRiUG5Qlk3oM333LhvGmBuUc5RlE/pM372lwXB6o6sJbPi6xciujKzJ1jXUamSHw+EP5ArktxsQ1mxTv4wLIiYoEup0Oj1wfE8SQ07bh70P+2bSVkJ78QTVbDav04iSDPW0l0BsoSnFyGJUbt0vaXREdwu2T8keUO8dWZEsiDoHqcg72umnXXgxQU0jZ3Fztcs+16ECCpEssu6Z5p/LrvUtyyZu45XKxnyt8PUSRdGl3bKs2a7QayfTJhEjm2mUcsGLJ6hy/S9m9mYxw+qjMh8A0U+gujg6ewldvk2cQ1G0mZKdJKzFDQaDCCTv0N5XsC3YT4D9tv08au9vKggURXKK+mQnCUvclGRLwqTp0echOYfQrhTZkzQyPjpE+EUgGFd7k1WzsXZl5GxxhzVsHJflGVP43L/rkY2xgF+j0egxywJpWPG6qHUKaWu32095zReULO7TF/FMi+cPbFUxO09JvuZFdi6r8ixa0SaxGFtrWNqmGdnCZzUIR2jwbIoyA6c/eCeoIGTh40G6n39aRlxkCoPWFzZvskG2MZKM+nFxPB4fa2TzsgUhi9XfzcvhRcYJQhYOdh1OuuyO7n7mIJcKnjmXO9qlxNG/HpcK1wJltYfaxln9KgS/JlvIslZg0HVkKxCEQlwo5TuoQpgYcxob9x7PbD+j8PeobZSjOm1jEqTYms+HKCTK2tSJLPkk5QOKHgrr2pN9A0dGlrVRr4sELIGsr4tpQar7mf3HuQ5kd/4xUhord2ZvlcWouimb7/xcjbISf8H9BcCYF0C3nRUBAAAAAElFTkSuQmCC"></image>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
