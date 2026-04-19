@@ -75,7 +75,7 @@
 <script>
 import dayjs from 'dayjs';
 import ClickOutside from 'vue-click-outside';
-import Datepicker from 'vuejs-datepicker';
+import Datepicker from 'vuejs3-datepicker';
 import { mapGetters, mapState } from 'vuex';
 
 import TrialsTopBar from '../../components/base/trial_topbar.vue';

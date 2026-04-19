@@ -1,5 +1,3 @@
-import Vue from 'vue';
-
 import UserApi from '../api/user_api';
 import { BATCH_KINDS } from '../models/batch';
 
@@ -37,7 +35,11 @@ export default {
         },
         updateBatch(state, batch) {
             const index = state.batches.findIndex(({ id }) => id === batch.id);
-            Vue.set(state.batches, index === -1 ? state.batches.length : index, batch);
+            if (index === -1) {
+                state.batches.push(batch);
+            } else {
+                state.batches[index] = batch;
+            }
         }
     },
     actions: {

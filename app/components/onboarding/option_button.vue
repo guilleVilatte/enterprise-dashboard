@@ -13,8 +13,23 @@
 </template>
 
 <script>
-import images from '../../../resources/static/images/onboarding/icons/*.svg';
-import imagesHover from '../../../resources/static/images/onboarding/icons/hover/*.svg';
+import { basenameSvgUrlMap } from '../../utils/vite_glob_svg';
+
+const images = basenameSvgUrlMap(
+    import.meta.glob('../../../resources/static/images/onboarding/icons/*.svg', {
+        eager: true,
+        query: '?url',
+        import: 'default'
+    })
+);
+const imagesHover = basenameSvgUrlMap(
+    import.meta.glob('../../../resources/static/images/onboarding/icons/hover/*.svg', {
+        eager: true,
+        query: '?url',
+        import: 'default'
+    })
+);
+
 export default {
     name: 'OnboardingOptionButton',
     props: {

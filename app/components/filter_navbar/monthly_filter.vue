@@ -15,7 +15,7 @@
                 ref="calendar"
                 minimum-view="month"
                 maximum-view="month"
-                :language="translation"
+                language="en"
                 :inline="true"
                 :use-utc="true"
                 wrapper-class="calendar"
@@ -29,8 +29,7 @@
 
 <script>
 import dayjs from 'dayjs';
-import enLocale from 'dayjslib/locale/en-gb';
-import Datepicker from 'vuejs-datepicker';
+import Datepicker from 'vuejs3-datepicker';
 import { mapState } from 'vuex';
 
 import dateHelpers from '../../utils/date_helpers';
@@ -48,12 +47,6 @@ export default {
     mixins: [filtersMixin],
     data() {
         return {
-            translation: {
-                months: enLocale.monthsShort,
-                monthsAbbr: enLocale.monthsShort,
-                days: enLocale.weekdays,
-                yearSuffix: ''
-            },
             currentSpan: {
                 from: null,
                 to: null

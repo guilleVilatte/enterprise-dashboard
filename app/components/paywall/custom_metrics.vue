@@ -68,7 +68,11 @@
 <script>
 import { mapGetters } from 'vuex';
 
+import iconBell from '../../../resources/static/images/icons/bell.svg';
+import iconClipboard from '../../../resources/static/images/icons/clipboard_check.svg';
+import iconReport from '../../../resources/static/images/icons/filled_report.svg';
 import Pill from '../../components/base/pill.vue';
+
 export default {
     components: { Pill },
     data() {
@@ -82,17 +86,17 @@ export default {
                 {
                     title: 'Save your most important metrics',
                     description: 'Create your own Custom Metrics with specific filters and conditions. See what happened in the past and use data to plan for what’s ahead.',
-                    icon: require('../../../resources/static/images/icons/clipboard_check.svg')
+                    icon: iconClipboard
                 },
                 {
                     title: 'Set goals and alerts',
                     description: 'Get custom email notifications when something happens so you can take immediate action, without needing to log into Email Meter.',
-                    icon: require('../../../resources/static/images/icons/bell.svg')
+                    icon: iconBell
                 },
                 {
                     title: 'Easily share your reports',
                     description: 'Create easy-to-understand, visual reports that you can export to  share with clients and stakeholders.',
-                    icon: require('../../../resources/static/images/icons/filled_report.svg')
+                    icon: iconReport
                 }
             ]
         };

@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
-import querystring from 'querystring';
 
 import UserStore from '../../store/user_store';
+import { parseQueryString, stringifyQuery } from '../../utils/query_params';
 import AdvancedFilters from './advanced_filters';
 import DateFilter from './date_filter';
 import UsersFilter from './users_filter';
@@ -52,10 +52,12 @@ export default class FilterUtils {
     }
 
     static _parseDateFilter(parsedQs) {
-        // eslint-disable-next-line dot-notation
-        const tsFrom = dayjs.unix(parsedQs?.['timestamp_from']);
-        // eslint-disable-next-line dot-notation
-        const tsTo = dayjs.unix(parsedQs?.['timestamp_to']);
+        const rawFrom = parsedQs?..timestamp_from;
+        const rawTo = parsedQs?..timestamp_to;
+        const fromUnix = Number(Array.isArray(rawFrom) ? rawFrom[0] : rawFrom);
+        const toUnix = Number(Array.isArray(rawTo) ? rawTo[0] : rawTo);
+        const tsFrom = dayjs.unix(fromUnix);
+        const tsTo = dayjs.unix(toUnix);
         if (!tsFrom.isValid() || !tsTo.isValid()) return null;
         else return new DateFilter(tsFrom.unix(), tsTo.unix());
     }
@@ -135,7 +137,7 @@ export default class FilterUtils {
             .filter(Boolean)
             .join('&');
 
-        const parsedQuery = querystring.parse(rawQuery);
+        const parsedQuery = parseQueryString(rawQuery);
 
         const cleanQuery = Object.keys(parsedQuery).reduce((acc, elem) => {
             if (parsedQuery[elem] instanceof Array) {
@@ -145,7 +147,7 @@ export default class FilterUtils {
             } else acc[elem] = parsedQuery[elem];
             return acc;
         }, {});
-        return querystring.stringify(cleanQuery);
+        return stringifyQuery(cleanQuery);
     }
 
     static flattenAdvancedFilters(filters) {

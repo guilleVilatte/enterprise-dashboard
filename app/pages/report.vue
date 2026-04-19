@@ -47,6 +47,22 @@ function setCustomDefault(vm) {
         if (!vm.$store.state.filter.filters[vm.$em.constants.PAGE_PATHS.custom]) vm.$store.commit('filter/setPageFilters', { page: vm.$em.constants.PAGE_PATHS.custom, filters: { dateFilter } });
     }
 }
+
+function dispatchReportChangeFilters(vm, pagePath, filters) {
+    const user = vm.$store.state.user.user;
+    const canHavePremiumMetrics = user.permissions(vm.$em.constants.USER_PERMISSIONS.canHavePremiumMetrics);
+    const availableMetrics = Object.keys(METRIC_TYPE.REPORT).reduce((acc, k) => {
+        return Object.assign({}, acc, canHavePremiumMetrics || !METRIC_TYPE.REPORT[k].isPremium ? { [k]: METRIC_TYPE.REPORT[k] } : {});
+    }, {});
+    const globalSettings = user.permissions(vm.$em.constants.USER_PERMISSIONS.canAdvancedFilters);
+    vm.$store.dispatch('filter/changeFilters', {
+        page: pagePath,
+        filters,
+        metrics: availableMetrics,
+        globalSettings
+    });
+}
+
 /* eslint-disable complexity */
 function handleUrlChange(vm, from, to, next) {
     vm.showCustomReportsPaywall = false;
@@ -66,8 +82,8 @@ function handleUrlChange(vm, from, to, next) {
     }
     const parsedFilters = FilterUtils.parseUrl(to.query);
     if (parsedFilters.dateFilter !== null) {
-        const periodKind = dateHelpers.getSpanKind(to.query.timestamp_from, to.query.timestamp_to);
-        if (vm.$em.constants.PAGE_PATHS.monthly.includes(periodKind) && user.permissions(vm.$em.constants.USER_PERMISSIONS.canCustomReport) && !userStore.showMonthly) {
+        const periodKind = dateHelpers.getSpanKind(Number(to.query.timestamp_from), Number(to.query.timestamp_to));
+        if (periodKind === vm.$em.constants.PERIOD_SPAN_KINDS.monthly && user.permissions(vm.$em.constants.USER_PERMISSIONS.canCustomReport) && !userStore.showMonthly) {
             next(vm.$store.getters['filter/pathToFilteredPath'](vm.$em.constants.PAGE_PATHS.custom));
         } else if (pageName !== periodKind) {
             let query = to.query;
@@ -77,18 +93,8 @@ function handleUrlChange(vm, from, to, next) {
             next({ path: vm.$em.constants.PAGE_PATHS[periodKind], query: query });
             return;
         }
-        const canHavePremiumMetrics = user.permissions(vm.$em.constants.USER_PERMISSIONS.canHavePremiumMetrics);
-        const availableMetrics = Object.keys(METRIC_TYPE.REPORT).reduce((acc, k) => {
-            return Object.assign({}, acc, canHavePremiumMetrics || !METRIC_TYPE.REPORT[k].isPremium ? { [k]: METRIC_TYPE.REPORT[k] } : {});
-        }, {});
-        const globalSettings = vm.$store.state.user.user.permissions(vm.$em.constants.USER_PERMISSIONS.canAdvancedFilters);
-        vm.$store.dispatch('filter/changeFilters', {
-            page: to.path,
-            filters: parsedFilters,
-            metrics: availableMetrics,
-            globalSettings: globalSettings
-        });
-        if (vm.$em.constants.USER_PERMISSIONS.canAdvancedFilters) {
+        dispatchReportChangeFilters(vm, to.path, parsedFilters);
+        if (user.permissions(vm.$em.constants.USER_PERMISSIONS.canAdvancedFilters)) {
             const cleanQuery = FilterUtils.cleanUrlSettings(to.query);
             if (JSON.stringify(to.query) !== JSON.stringify(cleanQuery)) {
                 vm.$router.replace({ query: cleanQuery });
@@ -101,7 +107,16 @@ function handleUrlChange(vm, from, to, next) {
     } else {
         let path = to.path;
         if (!to.params.section) path = vm.$em.constants.PAGE_PATHS.monthly;
-        next(vm.$store.getters['filter/pathToFilteredPath'](path));
+        const stored = vm.$store.state.filter.filters[path];
+        if (stored?.dateFilter) {
+            dispatchReportChangeFilters(vm, path, {
+                dateFilter: stored.dateFilter,
+                usersFilter: stored.usersFilter ?? null,
+                advancedFilters: stored.advancedFilters ?? []
+            });
+        } else {
+            next(vm.$store.getters['filter/pathToFilteredPath'](path));
+        }
     }
 }
 /* eslint-enable complexity */

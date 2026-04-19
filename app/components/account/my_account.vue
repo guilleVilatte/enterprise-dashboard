@@ -98,6 +98,9 @@ import countryList from 'country-list';
 import dayjs from 'dayjs';
 import { mapGetters, mapState } from 'vuex';
 
+import iconAmex from '../../../resources/static/images/icons/americanexpress_card.svg';
+import iconMastercard from '../../../resources/static/images/icons/mastercard_card.svg';
+import iconVisa from '../../../resources/static/images/icons/visa_card.svg';
 import { PRODUCT } from '../../constants/product_types';
 import { GENERIC_NOTIFICATION_ERROR_MESSAGE } from '../../constants/texts';
 import PAGE_NAMES from '../../router/pages';
@@ -107,9 +110,9 @@ import Spinner from '../base/spinner.vue';
 import AccountCard from './account_card.vue';
 
 const CREDIT_CARD = {
-    'american express': require('../../../resources/static/images/icons/americanexpress_card.svg'),
-    'mastercard': require('../../../resources/static/images/icons/mastercard_card.svg'),
-    'visa': require('../../../resources/static/images/icons/visa_card.svg')
+    'american express': iconAmex,
+    mastercard: iconMastercard,
+    visa: iconVisa
 };
 
 export default {

@@ -1,7 +1,7 @@
 import Cookies from 'js-cookie';
 import url from 'url';
 
-const API_BASE_URL = process.env.ENDPOINT_BACKEND;
+const API_BASE_URL = String(process.env.ENDPOINT_BACKEND ?? '');
 
 async function generateErrorData(headers, response, postPayload = {}) {
     const resText = await response.clone().text();
@@ -28,34 +28,29 @@ async function generateErrorData(headers, response, postPayload = {}) {
     return { resJSON, debug: { responseInfo, headers, query, postPayload } };
 }
 
-function unauthenticatedEmit(response) {
-    if (response.status === 401) {
-        // Unauthorized
-        const unauthenticatedEvent = new Event('unauthenticated');
-        window.dispatchEvent(unauthenticatedEvent);
-    }
-}
-
-function getHeaders(additionalHeaders) {
+function getHeaders(additionalHeaders = {}, { jsonContentType = true } = {}) {
     const userToken = window.USER_TOKEN;
     const headers = {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
+        Accept: 'application/json'
     };
+    if (jsonContentType) {
+        headers['Content-Type'] = 'application/json';
+    }
     if (userToken) headers.Authorization = `Token ${userToken}`;
     return Object.assign({}, headers, additionalHeaders);
 }
 
 export default class ApiBase {
     static fetchData(path, endpoint = API_BASE_URL, headers = {}) {
-        const allHeaders = Object.assign(getHeaders(), headers);
-        return fetch(endpoint + path, {
+        const base = endpoint == null ? '' : String(endpoint);
+        const url = `${base}${path}`;
+        const allHeaders = Object.assign(getHeaders({}, { jsonContentType: false }), headers);
+        return fetch(url, {
             headers: allHeaders,
             credentials: 'include',
             mode: 'cors'
         }).then(async res => {
             if (!res.ok) {
-                unauthenticatedEmit(res);
                 throw await generateErrorData(allHeaders, res);
             }
             return res.json();
@@ -68,7 +63,7 @@ export default class ApiBase {
         };
         const headers = getHeaders(csrfToken);
         const nullBodyStatusCodes = [101, 204, 205, 304];
-        return fetch(API_BASE_URL + path, {
+        return fetch(`${API_BASE_URL}${path}`, {
             headers: headers,
             method: method,
             credentials: 'include',
@@ -77,7 +72,6 @@ export default class ApiBase {
         }).then(async res => {
             if (nullBodyStatusCodes.includes(res.status)) return null;
             if (!res.ok) {
-                unauthenticatedEmit(res);
                 throw await generateErrorData(headers, res, data);
             }
             return res.json();

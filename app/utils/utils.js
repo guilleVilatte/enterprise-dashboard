@@ -9,15 +9,15 @@ function validateDomain(domain) {
 }
 
 function getValueOrNull(data, path) {
-    const subPaths = path.split('.');
-
-    if (data[subPaths[0]] && subPaths.length > 1) {
-        return this.getValueOrNull(data[subPaths[0]], subPaths.slice(1).join('.'));
-    } else if (data[subPaths[0]] === null || data[subPaths[0]] === undefined) {
-        return null;
-    } else {
-        return data[subPaths[0]];
+    if (data == null) return null;
+    const dot = path.indexOf('.');
+    if (dot === -1) {
+        const v = data[path];
+        return v === undefined || v === null ? null : v;
     }
+    const head = path.slice(0, dot);
+    const tail = path.slice(dot + 1);
+    return getValueOrNull(data[head], tail);
 }
 
 function equalArrays(a, b) {

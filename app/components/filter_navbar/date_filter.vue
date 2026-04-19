@@ -71,7 +71,7 @@
 
 <script>
 import dayjs from 'dayjs';
-import Datepicker from 'vuejs-datepicker';
+import Datepicker from 'vuejs3-datepicker';
 import { mapState } from 'vuex';
 
 import BaseFilter from './base_filter.vue';

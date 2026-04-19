@@ -66,4 +66,3 @@ deploy:
     policy: pull
   script:
     - npm run firebase-cli -- -P ${NODE_ENV} deploy --token ${FIREBASE_KEY} --only "hosting:${HOSTING}"
-    - bin/upload_sourcemap

@@ -27,8 +27,16 @@
 <script>
 import { mapGetters } from 'vuex';
 
-import images from '../../../resources/static/images/onboarding/images/*.svg';
 import emailVolumeImg from '../../../resources/static/images/onboarding/images/email_volume.png';
+import { basenameSvgUrlMap } from '../../utils/vite_glob_svg';
+
+const images = basenameSvgUrlMap(
+    import.meta.glob('../../../resources/static/images/onboarding/images/*.svg', {
+        eager: true,
+        query: '?url',
+        import: 'default'
+    })
+);
 import teamViewImg from '../../../resources/static/images/onboarding/images/team_view.png';
 import Warning from '../onboarding/trial/warning.vue';
 

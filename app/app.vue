@@ -1,6 +1,18 @@
 <template>
     <div id="emailmeter-app" :class="[scrollLocked ? 'overflow-hidden fixed h-screen w-full' : '']">
-        <div v-if="pageLoaded" id="page" class="is-flex flex-1 flex-col" :class="{ 'has-top-bar': showTopBar && !hideTopBar }">
+        <div v-if="devBackendUnreachable" class="container px-4 py-8 max-w-xl mx-auto">
+            <div class="notification is-warning content">
+                <p class="has-text-weight-semibold mb-2">Cannot reach the API</p>
+                <p class="mb-3">The frontend is running, but the API did not respond ({{ backendUrlDisplay }}). The app loads <code>user_info</code> on startup.</p>
+                <p class="mb-2">Start the dummy API on port <strong>8022</strong> (repo root or <code>emailmeter-v3</code>):</p>
+                <pre class="p-3 has-background-white-ter is-size-7">npm run start-dummy-api</pre>
+                <p class="mt-3 is-size-7 has-text-grey">
+                    With an empty <code>ENDPOINT_BACKEND</code>, Vite proxies <code>/api</code> and <code>/bqi</code> to <code>localhost:8022</code>. To call a remote backend instead, set full URLs in
+                    <code>.env.development</code> and reload.
+                </p>
+            </div>
+        </div>
+        <div v-else-if="pageLoaded" id="page" class="is-flex flex-1 flex-col" :class="{ 'has-top-bar': showTopBar && !hideTopBar }">
             <top-bar-notifications v-if="showTopBar" @top-bar-scroll="hideTopBar = $event"></top-bar-notifications>
             <em-header :batch-load="showBatchLoad"></em-header>
             <onboarding v-if="showUserOnboarding || showBatchLoad" @form-dismissed="onOnboardingFormDismiss" @batch-dismissed="onOnboardingDismiss"></onboarding>
@@ -14,7 +26,7 @@
                 </div>
             </div>
         </div>
-        <page-loader v-else></page-loader>
+        <page-loader v-else-if="!devBackendUnreachable"></page-loader>
         <notifications></notifications>
         <modals @lock-scroll="scrollLocked = !scrollLocked"></modals>
     </div>
@@ -22,7 +34,6 @@
 
 <script>
 import sha256 from 'js-sha256';
-import Vue from 'vue';
 import { mapGetters, mapState } from 'vuex';
 
 import BaseApi from './api/api_base';
@@ -33,15 +44,17 @@ import MainMenu from './components/base/main_menu.vue';
 import Modals from './components/base/modals.vue';
 import Notifications from './components/base/notifications.vue';
 import PageLoader from './components/base/page_loader.vue';
-import TopBarNotifications from './components/base/top_bar_notifications';
+import TopBarNotifications from './components/base/top_bar_notifications.vue';
 import Onboarding from './components/onboarding/onboarding.vue';
 import SetupBrowserSize from './mixins/setup_browser_size';
 import { BATCH_KINDS, BATCH_STATUS } from './models/batch';
 import { INVITATION_STATUS } from './models/invitation';
 import { TEAM_MEMBER_STATUS } from './models/team';
 import PAGE_NAMES from './router/pages';
+import { setGlobalWaffle } from './utils/app_globals';
 import dateHelpers from './utils/date_helpers';
 import Log from './utils/log';
+import { getLoginRedirectUrl } from './utils/login_redirect';
 import modalsEnum from './utils/modals_enum';
 import waffleDefaults from './utils/waffle';
 
@@ -65,10 +78,17 @@ export default {
             showBatchLoad: false,
             hideTopBar: true,
             showChromeExtModal: 'signup_from_chext' in this.$route.query,
-            scrollLocked: false
+            scrollLocked: false,
+            devBackendUnreachable: false
         };
     },
     computed: {
+        backendUrl() {
+            return process.env.ENDPOINT_BACKEND || '';
+        },
+        backendUrlDisplay() {
+            return this.backendUrl || 'Vite proxy → http://localhost:8022';
+        },
         ...mapState('user', ['user']),
         ...mapState('billing', ['customer']),
         ...mapGetters('batch', ['onboardingBatch', 'premiumBatch']),
@@ -90,15 +110,12 @@ export default {
         this.$store
             .dispatch('user/fetchUser')
             .then(async user => {
-                this.initErrorHandlers(user);
-
                 await this.initUser(user);
                 await this.initNonBasicUser(user);
                 await this.initMyAccount(user);
-                this.initGTM(user);
-
                 window.waffle = window.waffle || waffleDefaults;
-                Vue.prototype.$waffle = window.waffle;
+                setGlobalWaffle(window.waffle);
+                this.initGTM(user);
                 this.missingOnboardingSurvey = !this.user.isOnboardingSurveyCompleted;
                 this.pageLoaded = true;
 
@@ -110,14 +127,24 @@ export default {
                 if (this.$waffle.switch_is_active('referral_widget')) this.initReferral(user);
                 if (this.$waffle.switch_is_active('yearly_report_2022')) this.$store.dispatch('referral/fetchYearly2022Suggestions');
                 this.displayUserInvitations();
-                window.addEventListener('unauthenticated', this.forcePageReload);
             })
-            .catch(() => {
-                Log.warn('Unauthenticated! Please login and try again.');
-                this.redirectToLogin();
+            .catch(err => {
+                if (import.meta.env.DEV && err?.__tag === 'DEV_BACKEND_UNREACHABLE') {
+                    this.devBackendUnreachable = true;
+                    return;
+                }
+                if (err?.__tag === 'AUTH_REQUIRED') {
+                    Log.warn('Unauthenticated! Please login and try again.');
+                    this.redirectToLogin();
+                    return;
+                }
+                Log.error(new Error('Initial user bootstrap failed'), err);
+                if (import.meta.env.DEV) {
+                    this.devBackendUnreachable = true;
+                }
             });
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.removeListener();
     },
     methods: {
@@ -130,6 +157,7 @@ export default {
                 this.$store.dispatch('user/updateUserConfig', {
                     timezone: dateHelpers.getBrowserTimezone()
                 });
+                window.dataLayer = window.dataLayer || [];
                 window.dataLayer.push({
                     event: 'newBasicOnboarding'
                 });
@@ -181,6 +209,8 @@ export default {
             const premiumBatchDone = this.premiumBatch?.status === BATCH_STATUS.done;
             const startOfSubscription = this.customer?.subscription?.startOfSubscription ?? null;
             const role = this.getRole();
+            window.dataLayer = window.dataLayer || [];
+            const waffleFlags = window.waffle?.FLAGS ?? {};
             window.dataLayer.push({
                 userId: sha256(user.googleUserId),
                 userRole: role,
@@ -189,7 +219,7 @@ export default {
                 firstName: user.firstName,
                 createdAt: new Date(Number.parseInt(user.created) * 1000).toISOString(),
                 lastName: user.lastName,
-                flags: window.waffle.FLAGS,
+                flags: waffleFlags,
                 premiumBatchDone,
                 startOfSubscription,
                 event: 'datalayer_ready'
@@ -201,12 +231,6 @@ export default {
             else if (this.isTeam) return 'team_leader';
             else if (this.isPro) return 'pro';
             else return 'free';
-        },
-        initErrorHandlers(user) {
-            window.bugsnagClient.user = {
-                id: user.email,
-                email: user.email
-            };
         },
         displayUserInvitations() {
             TeamApi.getInvitations(TeamApi.invitationKind.received).then(invitations => {
@@ -220,6 +244,7 @@ export default {
         },
         displayCredentialsKONotification() {
             const team = this.$store.getters['team/firstTeam'];
+            if (!team) return;
             const invalidMembers = team.members.filter(m => m.status === TEAM_MEMBER_STATUS.inactive);
 
             if (invalidMembers.length > 0) {
@@ -238,10 +263,7 @@ export default {
         },
         redirectToLogin() {
             const nextURL = encodeURIComponent(window.location.href);
-            BaseApi.redirectTo(`${process.env.ENDPOINT_BACKEND}/login/basic?next=${nextURL}`);
-        },
-        forcePageReload() {
-            window.location.reload();
+            BaseApi.redirectTo(getLoginRedirectUrl(nextURL));
         },
         onOnboardingFormDismiss() {
             this.showBatchLoad = true;

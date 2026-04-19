@@ -31,13 +31,15 @@ export default {
             } else return null;
         },
         invitationByEmail: state => email => {
-            return state.teams[0].invitations.filter(invitation => invitation?.sentTo === email);
+            const inv = state.teams[0]?.invitations;
+            return inv ? inv.filter(invitation => invitation?.sentTo === email) : [];
         },
         invitations: state => {
-            return state.teams[0].invitations;
+            return state.teams[0]?.invitations ?? [];
         },
         memberByEmail: state => email => {
-            return state.teams[0].members.filter(member => member?.email === email);
+            const members = state.teams[0]?.members;
+            return members ? members.filter(member => member?.email === email) : [];
         }
     },
     mutations: {
@@ -58,16 +60,19 @@ export default {
                 if (invitations[t.id]) t.setInvitations(invitations[t.id]);
             });
         },
-        updateInvitation(state, invitation) {
+        updateInvitation(state, { invitation, status }) {
             const teamIndex = state.teams.findIndex(t => t.id === invitation.teamId);
+            if (teamIndex === -1) return;
             state.teams[teamIndex].updateInvitation(invitation.id, status);
         },
         deleteMember(state, { teamId, memberId }) {
             const teamIndex = state.teams.findIndex(t => t.id === teamId);
+            if (teamIndex === -1) return;
             state.teams[teamIndex].deleteMember(memberId);
         },
         deleteInvitation(state, { teamId, invitationId }) {
             const teamIndex = state.teams.findIndex(t => t.id === teamId);
+            if (teamIndex === -1) return;
             state.teams[teamIndex].deleteInvitation(invitationId);
         }
     },

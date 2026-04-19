@@ -103,7 +103,7 @@
           "headers": [
             {
               "key": "Content-Security-Policy",
-              "value": "script-src 'self' backend-staging.emailmeter.com sessions.bugsnag.com js.stripe.com https://www.googletagmanager.com https://sibautomation.com https://www.google-analytics.com https://client.crisp.chat https://connect.facebook.net https://baremetrics-barecancel.baremetrics.com 'unsafe-inline'; frame-ancestors 'none';"
+              "value": "script-src 'self' backend-staging.emailmeter.com js.stripe.com https://www.googletagmanager.com https://sibautomation.com https://www.google-analytics.com https://client.crisp.chat https://connect.facebook.net https://baremetrics-barecancel.baremetrics.com 'unsafe-inline'; frame-ancestors 'none';"
             },
             {
               "key": "X-Content-Type-Options",
@@ -229,7 +229,7 @@
           "headers": [
             {
               "key": "Content-Security-Policy",
-              "value": "script-src 'self' backend.emailmeter.com sessions.bugsnag.com js.stripe.com https://www.googletagmanager.com https://sibautomation.com https://www.google-analytics.com https://client.crisp.chat https://connect.facebook.net https://baremetrics-barecancel.baremetrics.com 'unsafe-inline'; frame-ancestors 'none';"
+              "value": "script-src 'self' backend.emailmeter.com js.stripe.com https://www.googletagmanager.com https://sibautomation.com https://www.google-analytics.com https://client.crisp.chat https://connect.facebook.net https://baremetrics-barecancel.baremetrics.com 'unsafe-inline'; frame-ancestors 'none';"
             },
             {
               "key": "X-Content-Type-Options",

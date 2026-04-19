@@ -1,5 +1,4 @@
-import querystring from 'querystring';
-
+import { stringifyQuery } from '../../utils/query_params';
 import utils from '../../utils/utils';
 
 export default class Filter {
@@ -59,7 +58,7 @@ export default class Filter {
             }
             return acc;
         }, {});
-        return querystring.stringify(filteredObject);
+        return stringifyQuery(filteredObject);
     }
 
     getHash() {

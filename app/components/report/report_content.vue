@@ -106,7 +106,6 @@
 <script>
 import { mapGetters, mapState } from 'vuex';
 
-import utils from '../../utils/utils';
 import Spinner from '../base/spinner.vue';
 import FilterWrapper from '../filter_navbar/filter_wrapper.vue';
 import METRIC_CARDS from '../report/metrics/metric_cards';
@@ -152,7 +151,7 @@ export default {
         ...mapState('user', ['user']),
         ...mapGetters('team', ['firstTeam']),
         ...mapState('filter', ['metrics']),
-        ...mapGetters('filter', ['summaryDiff', 'currentPageFilters']),
+        ...mapGetters('filter', ['summaryDiff']),
         formattedTitle() {
             let pageTitle = this.$route.meta?.reportTitle;
             if (!pageTitle) {
@@ -165,8 +164,11 @@ export default {
             return pageTitle;
         },
         hasCurrentSpan() {
-            if (!this.currentPageFilters) return false;
-            return Boolean(utils.getValueOrNull(this.currentPageFilters, 'dateFilter.timestampTo'));
+            // Read filters by route path here (not only the Vuex getter) so this computed
+            // tracks `$route` — same bug as filter/currentPageFilters had with router.currentRoute.path.
+            const filters = this.$store.state.filter.filters[this.$route.path];
+            if (!filters?.dateFilter) return false;
+            return Boolean(filters.dateFilter.timestampTo);
         }
     },
     methods: {

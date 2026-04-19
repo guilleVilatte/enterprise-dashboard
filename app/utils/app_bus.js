@@ -1,5 +1,3 @@
-import Vue from 'vue';
-
 const EVENTS = {
     notification: 'show-notification',
     resendReferralEmail: 'resend-referral-email',
@@ -14,19 +12,31 @@ const EVENTS = {
 
 export default class AppBus {
     constructor() {
-        this.bus = new Vue();
+        this._listeners = Object.create(null);
         this.events = EVENTS;
     }
 
     emit(eventName, ...args) {
-        this.bus.$emit(eventName, ...args);
+        const list = this._listeners[eventName];
+        if (!list) return;
+        list.slice().forEach(cb => {
+            try {
+                cb(...args);
+            } catch (e) {
+                console.error(e);
+            }
+        });
     }
 
     on(eventName, cb) {
-        this.bus.$on(eventName, cb);
+        if (!this._listeners[eventName]) this._listeners[eventName] = [];
+        this._listeners[eventName].push(cb);
     }
 
     off(eventName, cb) {
-        this.bus.$off(eventName, cb);
+        const list = this._listeners[eventName];
+        if (!list) return;
+        const i = list.indexOf(cb);
+        if (i !== -1) list.splice(i, 1);
     }
 }

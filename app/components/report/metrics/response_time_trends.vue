@@ -54,7 +54,6 @@ export default {
             return utils.deepMergeObjects(LINE_CHART_OPTIONS, {
                 markers: {
                     size: 5,
-                    colors: undefined,
                     strokeWidth: 0,
                     hover: {
                         size: 7
@@ -82,9 +81,10 @@ export default {
                     width: 5
                 },
 
-                chart: { id: 'response-time-trends', group: 'response-time-trends' },
+                chart: { id: 'response-time-trends' },
                 colors: ['#50d297'],
                 xaxis: {
+                    type: 'category',
                     categories: this.dates,
                     tickPlacement: 'on',
                     tickAmount: 4

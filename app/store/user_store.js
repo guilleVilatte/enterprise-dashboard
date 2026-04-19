@@ -24,9 +24,13 @@ export default {
     },
     getters: {
         isTeam: (state, commit, rootState) => {
+            if (!state.user?.client) return false;
             const hasSubscritpion = state.user.client.hasActiveSubscription;
-            const hasTeam = rootState.team.teams[0]?.members.length !== 0 || rootState.team.teams[0]?.invitations.length > 0;
-            return hasSubscritpion && hasTeam;
+            const t0 = rootState.team.teams[0];
+            const membersLen = t0?.members?.length ?? 0;
+            const invitationsLen = t0?.invitations?.length ?? 0;
+            const hasTeam = membersLen > 0 || invitationsLen > 0;
+            return Boolean(hasSubscritpion && hasTeam);
         },
         onboardingProfile(state) {
             return state.onboardingProfile;
@@ -47,11 +51,21 @@ export default {
                     );
                     return user;
                 })
-                .catch(() => {
-                    const nextURL = encodeURIComponent(window.location.href);
-                    UserApi.redirectTo(`${process.env.ENDPOINT_BACKEND}/login/basic?next=${nextURL}`);
+                .catch(err => {
+                    const hadResponse = Boolean(err?.debug?.responseInfo);
+                    const status = err?.debug?.responseInfo?.status ?? null;
+                    const isAuthFailure = status === 401 || status === 403;
+                    const isNetworkFailure = !hadResponse && (err instanceof TypeError || err?.name === 'TypeError');
 
-                    return Promise.reject();
+                    if (import.meta.env.DEV && isNetworkFailure) {
+                        return Promise.reject({ __tag: 'DEV_BACKEND_UNREACHABLE' });
+                    }
+
+                    if (isAuthFailure) {
+                        return Promise.reject({ __tag: 'AUTH_REQUIRED', status });
+                    }
+
+                    return Promise.reject({ __tag: 'USER_FETCH_FAILED', status, cause: err });
                 });
         },
         updateUserConfig(context, configData) {

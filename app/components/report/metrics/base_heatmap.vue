@@ -38,7 +38,7 @@ export default {
         },
         chartOptions() {
             return utils.deepMergeObjects(HEATMAP_CHART_OPTIONS, {
-                chart: { id: `${this.type}-heatmap`, group: 'heatmap' },
+                chart: { id: `${this.type}-heatmap` },
                 colors: [this.color[0]]
             });
         },

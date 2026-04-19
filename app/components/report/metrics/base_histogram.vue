@@ -1,5 +1,5 @@
 <template>
-    <apexchart class="w-full" width="100%" height="230px" :options="chartOptions" :series="chartData"></apexchart>
+    <apexchart class="w-full" type="area" width="100%" height="230px" :options="chartOptions" :series="chartData"></apexchart>
 </template>
 
 <script>
@@ -25,7 +25,8 @@ export default {
             return this.$props.requiredMetrics[0];
         },
         chartOptions() {
-            const maxValue = Math.max(...this.chartData[0].data);
+            const seriesData = this.chartData[0]?.data ?? [];
+            const maxValue = seriesData.length ? Math.max(...seriesData) : 0;
             const yaxis = {};
             if (maxValue < 5 && maxValue > 0) {
                 yaxis.tickAmount = maxValue;
@@ -38,9 +39,11 @@ export default {
             const dates = Object.keys(this.componentMetrics[this.currentMetric.name].value).map(d => Number.parseInt(d));
 
             return utils.deepMergeObjects(LINE_CHART_OPTIONS, {
-                chart: { id: `${this.type}-histogram`, group: 'histogram' },
+                // Do not use a shared chart.group: two histograms on the report sync via
+                // ApexCharts "group" and can render blank / break layout in ApexCharts 5.
+                chart: { id: `${this.type}-histogram` },
                 colors: this.color,
-                xaxis: { categories: dates },
+                xaxis: { type: 'category', categories: dates },
                 yaxis
             });
         },
@@ -48,7 +51,6 @@ export default {
             return [
                 {
                     name: this.$props.type,
-                    type: 'area',
                     data: Object.values(this.componentMetrics[this.currentMetric.name].value)
                 }
             ];

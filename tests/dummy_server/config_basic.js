@@ -40,6 +40,7 @@ module.exports = {
             },
             'is_admin': false,
             'google_user_id': '117832155499128189536',
+            'is_team_member': false,
             'batch_done': true,
             'timezone': 'UTC',
             'allow_external_benchmarking': true,

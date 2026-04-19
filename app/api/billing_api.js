@@ -8,7 +8,7 @@ const BILLING_URLS = {
     createPaymentMethod: '/api/billing/customer/payment-method/',
     invoices: '/api/billing/invoices/',
     subscriptions: '/api/billing/subscriptions/',
-    plans: '/api/billing/plans/',
+    plans: '/api/billing/plans',
     preCheckoutSetup: '/api/billing/pre-checkout/setup/',
     promotions: '/api/billing/promotions/'
 };

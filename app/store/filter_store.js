@@ -32,7 +32,10 @@ export default {
             };
         },
         currentPageFilters(state) {
-            return state.filters[router.currentRoute.path];
+            // Vue Router 4: `router.currentRoute` is a ref — `.path` on the ref is undefined.
+            const r = router.currentRoute;
+            const path = r?.value?.path ?? r?.path;
+            return path ? state.filters[path] : undefined;
         },
         /**
          * Receives a path (ex: /report/monthly) and returns that path with its filters serialized as query string

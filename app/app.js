@@ -1,40 +1,19 @@
-import '@babel/polyfill';
 import 'whatwg-fetch';
+import './vue_compat_preset.js';
 
-import bugsnag from '@bugsnag/js';
-import bugsnagVue from '@bugsnag/plugin-vue';
 import dayjs from 'dayjs';
-import Vue from 'vue';
-import VueApexCharts from 'vue-apexcharts';
-import VueRouter from 'vue-router';
+import Vue, { createApp } from 'vue';
 import { ClientTable } from 'vue-tables-2';
 
-import app from './app.vue';
+import Root from './app.vue';
+import ApexChartCompat from './components/base/apex_chart_compat.vue';
 import * as EM_CONSTANTS from './constants/em';
 import router from './router/router';
 import store from './store/main_store';
 import AppBus from './utils/app_bus';
+import { registerAppInstance } from './utils/app_globals';
 import utils from './utils/utils';
-
-window.bugsnagClient = bugsnag({
-    apiKey: process.env.BUGSNAG_KEY,
-    releaseStage: process.env.NODE_ENV,
-    appVersion: process.env.CI_COMMIT_SHORT_SHA,
-    notifyReleaseStages: ['production', 'staging'],
-    autoBreadcrumbs: true,
-    maxBreadcrumbs: 40
-});
-window.bugsnagClient.use(bugsnagVue, Vue);
-
-Vue.use(VueRouter);
-Vue.use(VueApexCharts);
-Vue.component('apexchart', VueApexCharts);
-Vue.use(ClientTable, {}, false, 'bulma', 'default');
-
-Vue.prototype.$bus = new AppBus();
-Vue.prototype.$em = {
-    constants: EM_CONSTANTS
-};
+import waffleDefaults from './utils/waffle';
 
 Vue.filter('formatDate', (timestamp, format = 'MMM D, YYYY') => {
     return dayjs
@@ -55,13 +34,19 @@ Vue.filter('toFixed', (val, digits = 2) => {
 
 Vue.filter('pluralize', (word, amount) => (amount > 1 ? `${word}s` : word));
 
-new Vue({
-    router: router,
-    store: store,
-    data() {
-        return {
-            batchLoading: false
-        };
-    },
-    render: h => h(app)
-}).$mount('#app');
+const app = createApp(Root);
+
+registerAppInstance(app);
+
+app.use(router);
+app.use(store);
+app.component('apexchart', ApexChartCompat);
+app.use(ClientTable, {}, false, 'bulma', 'default');
+
+app.config.globalProperties.$bus = new AppBus();
+app.config.globalProperties.$em = {
+    constants: EM_CONSTANTS
+};
+app.config.globalProperties.$waffle = waffleDefaults;
+
+app.mount('#app');

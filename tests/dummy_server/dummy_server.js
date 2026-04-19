@@ -16,12 +16,23 @@ const apiEndpoints = {
 };
 const app = express();
 
-const origin = ['http://localhost:8123', 'http://localhost:8124', 'http://viti.site:8123', 'http://viti.site:8124'];
+const origin = [
+    'http://localhost:8123',
+    'http://localhost:8124',
+    'http://127.0.0.1:8123',
+    'http://127.0.0.1:8124',
+    'http://[::1]:8123',
+    'http://[::1]:8124',
+    'http://viti.site:8123',
+    'http://viti.site:8124'
+];
 const interfaceHost = (networkInterfaces.en0 || [])
     .concat(networkInterfaces.eth0 || [])
     .reverse()
     .pop();
-if (interfaceHost) origin.concat(`http://${interfaceHost.address}:8123`);
+if (interfaceHost && interfaceHost.address) {
+    origin.push(`http://${interfaceHost.address}:8123`, `http://${interfaceHost.address}:8124`);
+}
 
 app.use(
     cors({
@@ -72,13 +83,36 @@ function registerPages() {
 
 let extraApis = [];
 
+/** Django serves this for real auth; the dummy has no login UI — bounce back to the Vite app. */
+function registerDummyAuthRoutes() {
+    const handler = (req, res) => {
+        const nextParam = req.query.next;
+        let dest = 'http://localhost:8123/';
+        if (typeof nextParam === 'string' && nextParam.length > 0) {
+            try {
+                const u = new URL(nextParam);
+                const okHost = u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]' || u.hostname === '::1';
+                const okPort = !u.port || u.port === '8123' || u.port === '8124';
+                if (u.protocol === 'http:' && okHost && okPort) {
+                    dest = nextParam;
+                }
+            } catch {
+                /* keep default */
+            }
+        }
+        res.redirect(302, dest);
+    };
+    app.get('/login/basic', handler);
+    app.get('/login/basic/', handler);
+}
+
 function registerApi() {
-    let endpoints = Object.assign({}, apiEndpoints.team, apiEndpoints.premium, apiEndpoints.basic, apiEndpoints.metrics, apiEndpoints.referral);
+    let endpoints = Object.assign({}, apiEndpoints.team, apiEndpoints.premium, apiEndpoints.basic, apiEndpoints.metrics, ...(apiEndpoints.referral ? [apiEndpoints.referral] : []));
     const routes = Object.keys(endpoints);
     for (const endpoint of routes) {
         app.get(endpoint, (req, res) => {
             const extraApiData = extraApis
-                .filter(apiName => Object.keys(apiEndpoints[apiName]).length > 0)
+                .filter(apiName => apiEndpoints[apiName] && Object.keys(apiEndpoints[apiName]).length > 0)
                 .reduce((obj, apiName) => {
                     return Object.assign(obj, apiEndpoints[apiName]);
                 }, {});
@@ -124,6 +158,7 @@ const toExport = {
         });
         registerPages();
         if (isTest || isDummy) {
+            registerDummyAuthRoutes();
             registerApi();
         } else {
             app.use(
@@ -135,9 +170,23 @@ const toExport = {
                 })
             );
         }
-        return new Promise(resolve => {
-            server = app.listen(port, () => {
+        return new Promise((resolve, reject) => {
+            server = app.listen(port);
+            server.once('listening', () => {
+                // eslint-disable-next-line no-console
+                console.log(`Dummy API: http://localhost:${port}/ (Ctrl+C to stop)`);
                 resolve();
+            });
+            server.once('error', err => {
+                if (err.code === 'EADDRINUSE') {
+                    // eslint-disable-next-line no-console
+                    console.error(
+                        `\nPort ${port} is already in use — a dummy (or other service) is probably already running.\n` +
+                            'You do not need a second instance for the Vite app.\n' +
+                            `To free the port (Windows): netstat -ano | findstr :${port}   then   taskkill /PID <pid> /F\n`
+                    );
+                }
+                reject(err);
             });
         });
     },
@@ -147,7 +196,13 @@ const toExport = {
 };
 
 if (require.main === module) {
-    toExport.start(8022, false);
+    const port = Number.parseInt(process.env.DUMMY_API_PORT || '8022', 10);
+    toExport.start(port, false).catch(err => {
+        if (err && err.code === 'EADDRINUSE') {
+            process.exit(0);
+        }
+        process.exit(1);
+    });
 }
 
 module.exports = toExport;

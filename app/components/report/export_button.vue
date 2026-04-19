@@ -3,13 +3,13 @@
 </template>
 
 <script>
-import querystring from 'querystring';
 import { mapState } from 'vuex';
 
 import { asyncCvsExport } from '../../api/csv_export';
 import FilterUtils from '../../models/filters/filter_utils';
 import Log from '../../utils/log';
 import modalsEnum from '../../utils/modals_enum';
+import { stringifyQuery } from '../../utils/query_params';
 export default {
     props: {
         exportType: {
@@ -36,7 +36,7 @@ export default {
     beforeMount() {
         this.$bus.on(this.$bus.events.setCsvConfig, this.setConfig);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.setCsvConfig, this.setConfig);
     },
     methods: {
@@ -82,7 +82,7 @@ export default {
         },
         setConfig(value) {
             if (value.exportType === this.exportType) {
-                this.metricFilter = `&${querystring.stringify(value.filters)}`;
+                this.metricFilter = `&${stringifyQuery(value.filters)}`;
             }
         }
     }

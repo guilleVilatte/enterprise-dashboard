@@ -2,7 +2,7 @@
 import utils from '../../utils/utils';
 import { FIELDS, VALUES } from '../onboarding/constants';
 
-module.exports = {
+const formData = {
     TEAM_SIZE: {
         'single': '1',
         'team': '2_15',
@@ -189,3 +189,6 @@ module.exports = {
         'personal': 'personal'
     }
 };
+
+export const { TEAM_SIZE, questions, STEPS } = formData;
+export default formData;

@@ -36,9 +36,9 @@
 import { mapGetters, mapState } from 'vuex';
 
 import TeamApi from '../../api/team_api';
-import Spinner from '../../components/base/spinner';
 import MODALS_ENUM from '../../utils/modals_enum';
 import utils from '../../utils/utils';
+import Spinner from '../base/spinner.vue';
 import Warning from '../onboarding/trial/warning.vue';
 import EmailList from './email_list';
 

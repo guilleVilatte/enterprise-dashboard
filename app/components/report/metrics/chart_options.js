@@ -40,7 +40,8 @@ const LINE_CHART_OPTIONS = {
         }
     },
     xaxis: {
-        type: 'datetime',
+        // Histograms / trends pass explicit `categories` (ms timestamps); datetime+categories breaks in ApexCharts 5.
+        type: 'category',
         categories: null
     },
     yaxis: {

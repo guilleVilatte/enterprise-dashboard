@@ -28,11 +28,11 @@ export default {
     computed: {
         ...mapState('user', ['user']),
         topMargin() {
-            let routeName = this.$route.name;
+            let routeName = this.$route?.name;
             if (!routeName) {
-                routeName = this.$route.matched.find(({ name }) => name).name;
+                routeName = this.$route?.matched?.find(({ name }) => name)?.name;
             }
-            if ([PAGE_NAMES.report, PAGE_NAMES.settings].includes(routeName) && !this.user?.isTrial) {
+            if (routeName && [PAGE_NAMES.report, PAGE_NAMES.settings].includes(routeName) && !this.user?.isTrial) {
                 return 3;
             } else {
                 return 0;

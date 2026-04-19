@@ -93,12 +93,17 @@
 <script>
 import { mapGetters, mapState } from 'vuex';
 
+import logoIconWhiteSvg from '../../../resources/static/images/logo_icon_white.svg';
+import logoIconSvg from '../../../resources/static/images/logo_icon.svg';
+import logoWhiteSvg from '../../../resources/static/images/logo_white.svg';
+import logoSvg from '../../../resources/static/images/logo.svg';
 import ProductPill from './product_pill.vue';
+
 const LOGO = {
-    'logo': require('../../../resources/static/images/logo.svg'),
-    'white_logo': require('../../../resources/static/images/logo_white.svg'),
-    'mobile': require('../../../resources/static/images/logo_icon.svg'),
-    'white_mobile': require('../../../resources/static/images/logo_icon_white.svg')
+    logo: logoSvg,
+    white_logo: logoWhiteSvg,
+    mobile: logoIconSvg,
+    white_mobile: logoIconWhiteSvg
 };
 
 export default {

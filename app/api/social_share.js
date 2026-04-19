@@ -1,4 +1,4 @@
-import qs from 'querystring';
+import { stringifyQuery } from '../utils/query_params';
 
 export default class SocialShare {
     constructor(options, endpoint = '') {
@@ -20,7 +20,7 @@ export default class SocialShare {
     }
 
     _getCallbackUrl(source, extraParams) {
-        const urlQs = qs.stringify(Object.assign({}, this.options, { source }, extraParams));
+        const urlQs = stringifyQuery(Object.assign({}, this.options, { source }, extraParams));
         return `${process.env.ENDPOINT_FRONTEND}/share${this.endpoint}?${urlQs}`;
     }
 }

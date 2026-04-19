@@ -1,4 +1,4 @@
-import VueRouter from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 
 import CustomMetric from '../components/alerting/custom_metric.vue';
 import Benchmarks from '../components/benchmark/benchmarks.vue';
@@ -19,19 +19,8 @@ import Team from '../pages/team.vue';
 import YearlyReport2022 from '../pages/year22.vue';
 import PAGE_NAMES from './pages';
 
-// Patch for NavigationDuplicated error
-// see https://stackoverflow.com/a/58439497/933059
-const originalPush = VueRouter.prototype.push;
-VueRouter.prototype.push = function push(location) {
-    return originalPush.call(this, location).catch(err => {
-        if (!err || err.name !== 'NavigationDuplicated') {
-            throw err;
-        }
-    });
-};
-
-export default new VueRouter({
-    mode: 'history',
+const router = createRouter({
+    history: createWebHistory(),
     routes: [
         {
             path: '/',
@@ -172,15 +161,36 @@ export default new VueRouter({
             name: PAGE_NAMES.year22batch,
             component: YearlyReport2022
         },
+        // Evita bucle: /login/basic en :8123 no debe quedar en la SPA (catch-all → / → login otra vez).
+        ...(import.meta.env.DEV && !String(process.env.ENDPOINT_BACKEND || '').trim()
+            ? [
+                  {
+                      path: '/login/basic',
+                      beforeEnter(to) {
+                          const port = String(process.env.DUMMY_API_PORT || '8022').trim() || '8022';
+                          window.location.replace(`http://localhost:${port}${to.fullPath}`);
+                          return false;
+                      }
+                  }
+              ]
+            : []),
         {
-            path: '*',
+            path: '/:pathMatch(.*)*',
             redirect: '/'
         }
     ],
     scrollBehavior() {
-        return {
-            x: 0,
-            y: 0
-        };
+        return { left: 0, top: 0 };
     }
 });
+
+const originalPush = router.push.bind(router);
+router.push = function push(location) {
+    return originalPush(location).catch(err => {
+        if (!err || err.name !== 'NavigationDuplicated') {
+            throw err;
+        }
+    });
+};
+
+export default router;

@@ -11,7 +11,6 @@ export default {
             blueColors: ['#0096fb', '#cceafe'],
             blueColors3Slices: ['#0096fb', '#8dbcfd', '#cceafe'],
             MetricType: MetricType.ALL,
-            componentMetrics: null,
             METRICS_SETUP
         };
     },
@@ -24,11 +23,17 @@ export default {
         }
     },
     computed: {
-        ...mapState('filter', ['metrics'])
-    },
-    beforeMount() {
-        this.componentMetrics = this.$props.requiredMetrics.reduce((acc, el) => {
-            return Object.assign({}, acc, { [el.name]: this.metrics[el.name] });
-        }, {});
+        ...mapState('filter', ['metrics']),
+        /** Always read live store metrics (commits replace MetricData instances on load). */
+        componentMetrics() {
+            const req = this.requiredMetrics;
+            const m = this.metrics;
+            if (!req?.length || !m) return {};
+            return req.reduce((acc, el) => {
+                const entry = m[el.name];
+                if (entry) acc[el.name] = entry;
+                return acc;
+            }, {});
+        }
     }
 };

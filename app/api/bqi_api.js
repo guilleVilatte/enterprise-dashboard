@@ -1,5 +1,4 @@
-import querystring from 'querystring';
-
+import { stringifyQuery } from '../utils/query_params';
 import ApiBase from './api_base';
 
 const requestsCache = new Map();
@@ -8,7 +7,7 @@ const ENDPOINT_BQIP = process.env.ENDPOINT_BQIP;
 
 export default class BqiApi extends ApiBase {
     static doRequest(metric, defaultParams = {}, avoidCache = false, headers = {}) {
-        const query = querystring.stringify(defaultParams);
+        const query = stringifyQuery(defaultParams);
         const url = `${metric.endpoint}?${query}`;
 
         // 1. Check if we already made that request
