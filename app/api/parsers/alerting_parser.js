@@ -21,10 +21,7 @@ export const BASE_METRICS = {
 function regroupDataSeriesWithWeightedAverage(series, regroupBy) {
     const sortedDates = Object.keys(series).reduce((acc, ts) => {
         const date = dayjs.unix(ts / 1000);
-        const startOfMonth = date
-            .utc()
-            .startOf(regroupBy)
-            .unix();
+        const startOfMonth = date.utc().startOf(regroupBy).unix();
 
         return Object.assign({}, acc, {
             [ts]: startOfMonth * 1000
@@ -44,7 +41,7 @@ function regroupDataSeriesWithWeightedAverage(series, regroupBy) {
         });
     }, resultTemplate); // {start_of_month_ts: sum(day_ts.value)}
 
-    Object.keys(result).forEach(k => (result[k].value = result[k].value / result[k].weight));
+    Object.keys(result).forEach((k) => (result[k].value = result[k].value / result[k].weight));
     return result;
 }
 
@@ -73,12 +70,12 @@ export class CustomMetric {
     }
 
     get isTime() {
-        const metric = BASE_METRICS[Object.keys(BASE_METRICS).find(k => BASE_METRICS[k].bqiName === this.baseMetric)];
+        const metric = BASE_METRICS[Object.keys(BASE_METRICS).find((k) => BASE_METRICS[k].bqiName === this.baseMetric)];
         return metric.isTime;
     }
 
     getAlerts(allAlerts) {
-        return allAlerts.filter(a => a.customMetricId === this.id);
+        return allAlerts.filter((a) => a.customMetricId === this.id);
     }
 
     getParsedFilters() {
@@ -110,7 +107,7 @@ export class CustomMetric {
     getMetricTeamDataGroupedByMonth() {
         if (!this.teamMetricData || this.metricData.status !== STATUS.LOADED) return null;
         const data = {};
-        Object.keys(this.teamMetricData.value).forEach(k => {
+        Object.keys(this.teamMetricData.value).forEach((k) => {
             if (this.isTime) data[k] = regroupDataSeriesWithWeightedAverage(this.teamMetricData.value[k], 'month');
             else data[k] = dateHelpers.regroupDataSeries(this.teamMetricData.value[k], 'month');
         });
@@ -120,7 +117,7 @@ export class CustomMetric {
     getMetricTeamDataGroupedByWeek() {
         if (!this.teamMetricData || this.metricData.status !== STATUS.LOADED) return null;
         const data = {};
-        Object.keys(this.teamMetricData.value).forEach(k => {
+        Object.keys(this.teamMetricData.value).forEach((k) => {
             if (this.isTime) data[k] = regroupDataSeriesWithWeightedAverage(this.teamMetricData.value[k], 'week');
             else data[k] = dateHelpers.regroupDataSeries(this.teamMetricData.value[k], 'week');
         });
@@ -150,18 +147,18 @@ export class Alert {
     }
 
     getCustomMetric(allCustomMetrics) {
-        return allCustomMetrics.find(c => c.id === this.customMetricId);
+        return allCustomMetrics.find((c) => c.id === this.customMetricId);
     }
 }
 
 export class AlertingParser {
     static parseCustomMetricList(raw) {
-        return raw.results.map(e => new CustomMetric({ id: e.id, name: e.name, baseMetric: e.query, queryParams: e.query_params, slug: e.slug, modified: e.modified }));
+        return raw.results.map((e) => new CustomMetric({ id: e.id, name: e.name, baseMetric: e.query, queryParams: e.query_params, slug: e.slug, modified: e.modified }));
     }
 
     static serializeCustomMetric(customMetric) {
         const queryParams = Object.keys(customMetric.queryParams)
-            .filter(name => !['timestamp_from', 'timestamp_to'].includes(name)) // Just in case, because if the CM has this in backend, there is no way to remove it from frontend
+            .filter((name) => !['timestamp_from', 'timestamp_to'].includes(name)) // Just in case, because if the CM has this in backend, there is no way to remove it from frontend
             .reduce((acc, name) => {
                 return Object.assign({}, acc, { [name]: decodeURIComponent(customMetric.queryParams[name]) });
             }, {});
@@ -175,7 +172,7 @@ export class AlertingParser {
     }
 
     static parseAlertList(raw) {
-        return raw.results.map(e => {
+        return raw.results.map((e) => {
             return new Alert({
                 id: e.id,
                 customMetricId: e.custom_metric,
@@ -219,12 +216,12 @@ export class AlertingParser {
  * @returns {string}
  */
 export function getDuplicatedName(one, all) {
-    if (!all.find(m => m.name === `${one.name} - Copy`)) {
+    if (!all.find((m) => m.name === `${one.name} - Copy`)) {
         return `${one.name} - Copy`;
     } else {
         let copyIndex = 1;
         let copyName = `${one.name} - Copy (${copyIndex})`;
-        while (all.find(m => m.name === copyName)) {
+        while (all.find((m) => m.name === copyName)) {
             copyName = `${one.name} - Copy (${copyIndex})`;
             copyIndex += 1;
         }

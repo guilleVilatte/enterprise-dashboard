@@ -56,13 +56,13 @@ export default {
         ...mapGetters('referral', ['isPremiumReferral', 'premiumReferralRemainingSeconds'])
     },
     beforeRouteEnter(to, from, next) {
-        next(vm => {
+        next((vm) => {
             const canReferral = vm.user.permissions(vm.$em.constants.USER_PERMISSIONS.canReferralProgram) && vm.$waffle.switch_is_active('referral_program');
             if (canReferral) vm.$bus.on(vm.$bus.events.resendReferralEmail, vm.sendInvitation);
             else next('/');
         });
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.resendReferralEmail, this.sendInvitation);
     },
     methods: {

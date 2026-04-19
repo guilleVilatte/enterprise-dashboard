@@ -122,7 +122,9 @@ $gray-300: #e7eaee;
 .metric-option {
     width: 31% !important;
     &.metric-option-hover:hover {
-        box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.02), 0px 1px 2px rgba(0, 0, 0, 0.06) !important;
+        box-shadow:
+            0px 1px 2px rgba(0, 0, 0, 0.02),
+            0px 1px 2px rgba(0, 0, 0, 0.06) !important;
     }
 }
 .inter {

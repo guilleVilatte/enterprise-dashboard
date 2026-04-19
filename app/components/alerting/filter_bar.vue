@@ -3,7 +3,7 @@
         <alerting-filter-navbar :filters="filters" :is-expanded="showFilters" :show-summary="false" @toggle-filters="showFilters = !showFilters"></alerting-filter-navbar>
         <div v-show="showFilters" class="filters-container shadow">
             <div v-if="Boolean(filters)" class="px-4">
-                <date-filter :filter="filters.dateFilter" @filterUpdate="onDateFilterUpdate"></date-filter>
+                <date-filter :filter="filters.dateFilter" @filter-update="onDateFilterUpdate"></date-filter>
                 <user-filter v-if="usersList.length > 1" :read-only="true" :filter="filters.usersFilter" :users-list="usersList" @manage-users="$emit('manage-users')"></user-filter>
                 <advanced-filters-filter
                     :read-only="true"

@@ -7,9 +7,7 @@
             <members-input :onboarding="true" @list-change="onListChange"></members-input>
         </div>
         <div class="has-text-grey-dark text-xs rounded mt-6">
-            <p>
-                To protect your security, we cannot access any email body or attachments.
-            </p>
+            <p>To protect your security, we cannot access any email body or attachments.</p>
         </div>
     </div>
 </template>

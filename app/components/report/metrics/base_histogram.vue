@@ -32,11 +32,11 @@ export default {
                 yaxis.tickAmount = maxValue;
                 yaxis.max = maxValue;
                 yaxis.labels = {
-                    formatter: val => val.toFixed(0)
+                    formatter: (val) => val.toFixed(0)
                 };
             }
 
-            const dates = Object.keys(this.componentMetrics[this.currentMetric.name].value).map(d => Number.parseInt(d));
+            const dates = Object.keys(this.componentMetrics[this.currentMetric.name].value).map((d) => Number.parseInt(d));
 
             return utils.deepMergeObjects(LINE_CHART_OPTIONS, {
                 // Do not use a shared chart.group: two histograms on the report sync via

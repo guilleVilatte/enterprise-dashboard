@@ -52,10 +52,10 @@ export default {
                         cardElement: this.card,
                         name: this.cardName
                     })
-                        .then(token => {
+                        .then((token) => {
                             this.$emit('modified-payment', token);
                         })
-                        .catch(err => {
+                        .catch((err) => {
                             this.$emit('payment-data-ok', false);
                             if (err instanceof StripeConfirmError) {
                                 this.cardErrorMessage = err.message;
@@ -86,7 +86,7 @@ export default {
         // Add an instance of the card Element into the `card-element` <div>.
         this.card.mount(this.$refs['card-element']);
 
-        this.card.on('change', data => {
+        this.card.on('change', (data) => {
             this.cardErrorMessage = '';
             this.cardComplete = data.complete;
             if (data.error) {

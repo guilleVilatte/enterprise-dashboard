@@ -13,7 +13,7 @@ export default {
                     });
                     if (cb) cb(true);
                 })
-                .catch(err => {
+                .catch((err) => {
                     let notificationText = `Error sending invitation to ${email}`;
                     if (err.sentTo) notificationText = err.sentTo[0];
                     this.$bus.emit(this.$bus.events.notification, {

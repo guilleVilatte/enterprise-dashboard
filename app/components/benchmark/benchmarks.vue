@@ -135,7 +135,7 @@ export default {
             immediate: true,
             handler(val, oldVal) {
                 if (val && !oldVal) {
-                    const allEmpty = Object.keys(BENCHMARKS).every(k => {
+                    const allEmpty = Object.keys(BENCHMARKS).every((k) => {
                         if (k === 'global') return true;
                         return !this.onboardingProfile[k];
                     });
@@ -182,7 +182,7 @@ export default {
             }
         },
         getUserFilter() {
-            return new UsersFilter(this.teamList.map(u => u.googleUserId));
+            return new UsersFilter(this.teamList.map((u) => u.googleUserId));
         },
         setDate(prev = false) {
             const dateSettings = benchmarkUtils.getDateFilter(prev);
@@ -226,7 +226,7 @@ export default {
         showPersonalInfoModal() {
             const personalFieldList = [BENCHMARKS_CAT.country, BENCHMARKS_CAT.use];
             if (this.onboardingProfile.use === 'work') personalFieldList.push(BENCHMARKS_CAT.workArea);
-            const profileCompleted = personalFieldList.every(cat => this.onboardingProfile[cat]);
+            const profileCompleted = personalFieldList.every((cat) => this.onboardingProfile[cat]);
             if (!profileCompleted) {
                 this.$bus.emit(this.$bus.events.showModal, modalsEnum.PersonalOnboarding, { isLarge: false, isMedium: true, category: false, onlyComponent: true });
             }

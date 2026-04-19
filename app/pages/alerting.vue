@@ -158,7 +158,7 @@ export default {
         },
         teamParams() {
             const usersIds = this.metricFilters.usersFilter?.value ?? [];
-            return this.teamMembers.filter(f => usersIds.includes(f.googleUserId));
+            return this.teamMembers.filter((f) => usersIds.includes(f.googleUserId));
         }
     },
     watch: {
@@ -179,7 +179,7 @@ export default {
         this.$bus.on(this.$bus.events.alertingEditAction, this.editAction);
         this.$bus.on(this.$bus.events.openAlertingMenu, this.openMenu);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.alertingEditAction, this.editAction);
         this.$bus.off(this.$bus.events.openAlertingMenu, this.openMenu);
     },
@@ -221,7 +221,7 @@ export default {
         onTeamMembers(teamMembers) {
             const queryParams = {
                 ...(this.customMetric.queryParams ?? {}),
-                'user_ids': teamMembers.map(member => member.googleUserId).join(',')
+                'user_ids': teamMembers.map((member) => member.googleUserId).join(',')
             };
             this.$set(this.customMetric, 'queryParams', queryParams);
             if (this.isNew) {
@@ -230,7 +230,7 @@ export default {
         },
         onFilters(filters) {
             const paramsTemp = [];
-            filters.forEach(f => {
+            filters.forEach((f) => {
                 const [key, value] = f.bqiSerialize().split('=');
                 paramsTemp.push({ [key]: value });
             });
@@ -250,9 +250,9 @@ export default {
             this.saveMetric().then(() => {
                 let metric;
                 if (this.$route.params.customMetric) {
-                    metric = this.customMetrics.find(c => c.id === this.$route.params.customMetric.id);
+                    metric = this.customMetrics.find((c) => c.id === this.$route.params.customMetric.id);
                 } else {
-                    metric = this.customMetrics.find(c => c.name === this.customMetric.name);
+                    metric = this.customMetrics.find((c) => c.name === this.customMetric.name);
                 }
                 this.resetCustomMetric();
                 if (metric) this.$router.push({ name: PAGE_NAMES.customMetric, params: { customMetric: metric.slug } });

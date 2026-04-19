@@ -80,4 +80,4 @@ const VALUES = {
         { label: 'Mixed usage', value: 'mixed' }
     ]
 };
-export { VALUES, FIELDS, QUESTIONS };
+export { FIELDS, QUESTIONS, VALUES };

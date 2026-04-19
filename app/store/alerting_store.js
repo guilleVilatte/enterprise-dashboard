@@ -20,26 +20,26 @@ export default {
             state.alerts = alerts;
         },
         setMetricData(state, { metric, metricData }) {
-            const customMetric = state.customMetrics.find(m => m === metric);
+            const customMetric = state.customMetrics.find((m) => m === metric);
             customMetric.metricData = metricData;
         },
         setTeamMetricData(state, { metric, metricData }) {
-            const customMetric = state.customMetrics.find(m => m === metric);
+            const customMetric = state.customMetrics.find((m) => m === metric);
             customMetric.teamMetricData = metricData;
         },
         setPreviousPeriodMetricData(state, { metric, metricData }) {
-            const customMetric = state.customMetrics.find(m => m === metric);
+            const customMetric = state.customMetrics.find((m) => m === metric);
             customMetric.previousPeriodMetricData = metricData;
         }
     },
     actions: {
         fetchCustomMetrics(context) {
-            return AlertingApi.getCustomMetrics().then(customMetrics => {
+            return AlertingApi.getCustomMetrics().then((customMetrics) => {
                 return context.commit('setCustomMetrics', customMetrics);
             });
         },
         fetchAlerts(context) {
-            return AlertingApi.getAlerts().then(alerts => {
+            return AlertingApi.getAlerts().then((alerts) => {
                 return context.commit('setAlerts', alerts);
             });
         },
@@ -89,44 +89,34 @@ export default {
             let previousPeriodQsFilters = '';
             if (customMetric.queryParams.timestamp_to && customMetric.queryParams.timestamp_from) {
                 qsFilters += Object.keys(customMetric.queryParams)
-                    .map(k => `${k}=${customMetric.queryParams[k]}`)
+                    .map((k) => `${k}=${customMetric.queryParams[k]}`)
                     .join('&');
 
                 const origFrom = dayjs.unix(customMetric.queryParams.timestamp_from);
                 const origTo = dayjs.unix(customMetric.queryParams.timestamp_to);
                 const previousFrom = origFrom.unix() - origTo.diff(origFrom, 'seconds') - 1;
-                const previousTo = origFrom
-                    .clone()
-                    .subtract(1, 'second')
-                    .unix();
+                const previousTo = origFrom.clone().subtract(1, 'second').unix();
                 previousPeriodQsFilters += new DateFilter(previousFrom, previousTo).bqiSerialize();
                 previousPeriodQsFilters += '&';
                 previousPeriodQsFilters += Object.keys(customMetric.queryParams)
-                    .filter(k => !['timestamp_from', 'timestamp_to'].includes(k))
-                    .map(k => `${k}=${customMetric.queryParams[k]}`)
+                    .filter((k) => !['timestamp_from', 'timestamp_to'].includes(k))
+                    .map((k) => `${k}=${customMetric.queryParams[k]}`)
                     .join('&');
             } else {
-                const endOfPeriod = dayjs()
-                    .utc()
-                    .startOf('day')
-                    .unix();
-                const startOfPeriod = dayjs()
-                    .utc()
-                    .subtract(24, 'month')
-                    .startOf('day')
-                    .unix();
+                const endOfPeriod = dayjs().utc().startOf('day').unix();
+                const startOfPeriod = dayjs().utc().subtract(24, 'month').startOf('day').unix();
                 qsFilters += new DateFilter(startOfPeriod, endOfPeriod).bqiSerialize();
                 qsFilters += '&';
                 qsFilters += Object.keys(customMetric.queryParams)
-                    .filter(k => !['timestamp_from', 'timestamp_to'].includes(k))
-                    .map(k => `${k}=${customMetric.queryParams[k]}`)
+                    .filter((k) => !['timestamp_from', 'timestamp_to'].includes(k))
+                    .map((k) => `${k}=${customMetric.queryParams[k]}`)
                     .join('&');
             }
             context.commit('setMetricData', { metric: customMetric, metricData: { status: 'LOADING' } });
             const metricResult = MetricApi.fetchMetrics({ [metricToFetch.name]: metricToFetch }, qsFilters);
             for (const metricName in metricResult) {
                 if (Object.hasOwnProperty.call(metricResult, metricName)) {
-                    metricResult[metricName].then(res => {
+                    metricResult[metricName].then((res) => {
                         const metricData = res[metricToFetch.name];
                         context.commit('setMetricData', { metric: customMetric, metricData });
                     });
@@ -143,7 +133,7 @@ export default {
                 const TeamMetricResult = MetricApi.fetchMetrics({ [metricToFetchTeam.name]: metricToFetchTeam }, qsFilters);
                 for (const metricName in TeamMetricResult) {
                     if (Object.hasOwnProperty.call(TeamMetricResult, metricName)) {
-                        TeamMetricResult[metricName].then(res => {
+                        TeamMetricResult[metricName].then((res) => {
                             const metricTeamData = res[metricToFetchTeam.name];
                             context.commit('setTeamMetricData', { metric: customMetric, metricData: metricTeamData });
                         });
@@ -155,7 +145,7 @@ export default {
                 const previousPeriodMetricResult = MetricApi.fetchMetrics({ [metricToFetch.name]: metricToFetch }, previousPeriodQsFilters);
                 for (const metricName in previousPeriodMetricResult) {
                     if (Object.hasOwnProperty.call(previousPeriodMetricResult, metricName)) {
-                        previousPeriodMetricResult[metricName].then(res => {
+                        previousPeriodMetricResult[metricName].then((res) => {
                             const metricData = res[metricToFetch.name];
                             context.commit('setPreviousPeriodMetricData', { metric: customMetric, metricData });
                         });

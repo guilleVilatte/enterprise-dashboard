@@ -31,19 +31,19 @@ export default class BillingApi extends ApiBase {
     }
 
     static getCustomer() {
-        return this.fetchData(BILLING_URLS.customer).then(data => {
+        return this.fetchData(BILLING_URLS.customer).then((data) => {
             return BillingParser.parseBillingCustomer(data);
         });
     }
 
     static updateCustomerInfo(customerData) {
-        return this.postData(BILLING_URLS.customer, customerData, 'PUT').then(data => {
+        return this.postData(BILLING_URLS.customer, customerData, 'PUT').then((data) => {
             return BillingParser.parseBillingCustomer(data);
         });
     }
 
     static getInvoices() {
-        return this.fetchData(BILLING_URLS.invoices).then(data => {
+        return this.fetchData(BILLING_URLS.invoices).then((data) => {
             return BillingParser.parseBillingInvoices(data.data);
         });
     }
@@ -57,13 +57,13 @@ export default class BillingApi extends ApiBase {
     }
 
     static getPlans() {
-        return this.fetchData(BILLING_URLS.plans).then(data => {
+        return this.fetchData(BILLING_URLS.plans).then((data) => {
             return BillingParser.parseBillingPlans(data);
         });
     }
 
     static getCoupon(promotionCode) {
-        return this.fetchData(`${BILLING_URLS.promotions}${promotionCode}/`).then(data => {
+        return this.fetchData(`${BILLING_URLS.promotions}${promotionCode}/`).then((data) => {
             return BillingParser.parseCouponCode(data);
         });
     }

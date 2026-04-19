@@ -109,7 +109,7 @@ export default {
         this.setupWindowWidth();
         this.$store
             .dispatch('user/fetchUser')
-            .then(async user => {
+            .then(async (user) => {
                 await this.initUser(user);
                 await this.initNonBasicUser(user);
                 await this.initMyAccount(user);
@@ -128,7 +128,7 @@ export default {
                 if (this.$waffle.switch_is_active('yearly_report_2022')) this.$store.dispatch('referral/fetchYearly2022Suggestions');
                 this.displayUserInvitations();
             })
-            .catch(err => {
+            .catch((err) => {
                 if (import.meta.env.DEV && err?.__tag === 'DEV_BACKEND_UNREACHABLE') {
                     this.devBackendUnreachable = true;
                     return;
@@ -233,10 +233,10 @@ export default {
             else return 'free';
         },
         displayUserInvitations() {
-            TeamApi.getInvitations(TeamApi.invitationKind.received).then(invitations => {
+            TeamApi.getInvitations(TeamApi.invitationKind.received).then((invitations) => {
                 const pendingInvitations = Object.values(invitations)
                     .reduce((i, acc) => acc.concat(i), [])
-                    .filter(i => i.status === INVITATION_STATUS.pending);
+                    .filter((i) => i.status === INVITATION_STATUS.pending);
                 if (pendingInvitations.length > 0) {
                     this.$bus.emit(this.$bus.events.showModal, modalsEnum.teamUserInvitation, { invitation: pendingInvitations[0], onlyComponent: true });
                 }
@@ -245,7 +245,7 @@ export default {
         displayCredentialsKONotification() {
             const team = this.$store.getters['team/firstTeam'];
             if (!team) return;
-            const invalidMembers = team.members.filter(m => m.status === TEAM_MEMBER_STATUS.inactive);
+            const invalidMembers = team.members.filter((m) => m.status === TEAM_MEMBER_STATUS.inactive);
 
             if (invalidMembers.length > 0) {
                 let membersText = `${invalidMembers[0].email}`;

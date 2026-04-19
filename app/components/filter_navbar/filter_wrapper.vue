@@ -3,22 +3,22 @@
         <filter-navbar v-if="currentPageFilters" :filters="currentPageFilters" :is-expanded="showFilters" :show-summary="canUseAdvancedFilters" @toggle-filters="toggleFilters"></filter-navbar>
         <div v-show="showFilters" class="filters-container shadow">
             <div v-if="Boolean(currentPageFilters)" class="px-4">
-                <monthly-filter v-if="$route.path === $em.constants.PAGE_PATHS.monthly" @filterUpdate="updateDateFilter"> </monthly-filter>
-                <weekly-filter v-if="$route.path === $em.constants.PAGE_PATHS.weekly" @filterUpdate="updateDateFilter"> </weekly-filter>
+                <monthly-filter v-if="$route.path === $em.constants.PAGE_PATHS.monthly" @filter-update="updateDateFilter"> </monthly-filter>
+                <weekly-filter v-if="$route.path === $em.constants.PAGE_PATHS.weekly" @filter-update="updateDateFilter"> </weekly-filter>
                 <date-filter
                     v-if="canUseAdvancedFilters && ($route.path === $em.constants.PAGE_PATHS.custom || $route.path === $em.constants.PAGE_PATHS.team)"
                     :default-team-view="showDefaultTeamView"
-                    @filterUpdate="updateDateFilter"
+                    @filter-update="updateDateFilter"
                 ></date-filter>
-                <user-filter v-if="canUseAdvancedFilters && usersList.length > 1" :filter="usersFilter" :users-list="usersList" @filterUpdate="updateUsersFilter"></user-filter>
+                <user-filter v-if="canUseAdvancedFilters && usersList.length > 1" :filter="usersFilter" :users-list="usersList" @filter-update="updateUsersFilter"></user-filter>
                 <advanced-filters-filter
                     v-if="
                         ($route.path !== $em.constants.PAGE_PATHS.team && $waffle.switch_is_active('advanced_filters')) ||
-                            ($route.path === $em.constants.PAGE_PATHS.team && $waffle.switch_is_active('team_advanced_filters'))
+                        ($route.path === $em.constants.PAGE_PATHS.team && $waffle.switch_is_active('team_advanced_filters'))
                     "
                     :filters="advancedFilters"
                     :clean-filters="cleanFilters"
-                    @filterUpdate="updateAdvancedFilters"
+                    @filter-update="updateAdvancedFilters"
                 ></advanced-filters-filter>
             </div>
             <div class="filter-buttons">
@@ -141,7 +141,7 @@ export default {
         updateAdvancedFilters(advancedFilters) {
             this.advancedFilters = advancedFilters;
             this.filtersInitialized = true;
-            this.filterValidation.advancedFilters = advancedFilters.every(f => f && f.value && f.value.length >= 1 && f.isValid());
+            this.filterValidation.advancedFilters = advancedFilters.every((f) => f && f.value && f.value.length >= 1 && f.isValid());
         },
         saveFilters(toggle = true) {
             this.cleanFilters = FilterUtils.flattenAdvancedFilters(this.advancedFilters.filter(Boolean));

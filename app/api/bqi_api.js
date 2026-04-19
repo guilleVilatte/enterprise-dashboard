@@ -17,7 +17,7 @@ export default class BqiApi extends ApiBase {
         }
 
         // 2. Do the request
-        const request = this.fetchData(url, ENDPOINT_BQIP, headers).catch(error => {
+        const request = this.fetchData(url, ENDPOINT_BQIP, headers).catch((error) => {
             requestsCache.delete(url);
             return Promise.reject(error);
         });

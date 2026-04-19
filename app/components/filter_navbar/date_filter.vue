@@ -2,13 +2,7 @@
     <base-filter id="date-filter" icon="em-icon date" header="DATE RANGE">
         <template #description>
             <p>
-                Select any date range between <b>{{ dataSpan.timestampFrom.format('MMM D, YYYY') }}</b> and
-                <b>{{
-                    dataSpan.timestampTo
-                        .clone()
-                        .subtract(1, 'day')
-                        .format('MMM D, YYYY')
-                }}</b
+                Select any date range between <b>{{ dataSpan.timestampFrom.format('MMM D, YYYY') }}</b> and <b>{{ dataSpan.timestampTo.clone().subtract(1, 'day').format('MMM D, YYYY') }}</b
                 >.
                 <premium-cta></premium-cta>
             </p>
@@ -116,34 +110,16 @@ export default {
     computed: {
         ...mapState('user', ['user']),
         isEndDateYesterday() {
-            const yesterday = dayjs
-                .utc()
-                .subtract(1, 'day')
-                .startOf('day');
-            return dayjs(this.currentSpan.to)
-                .utc()
-                .isSame(yesterday, 'day');
+            const yesterday = dayjs.utc().subtract(1, 'day').startOf('day');
+            return dayjs(this.currentSpan.to).utc().isSame(yesterday, 'day');
         },
         isLastYear() {
-            const yearStart = dayjs
-                .utc()
-                .subtract(1, 'year')
-                .startOf('year');
+            const yearStart = dayjs.utc().subtract(1, 'year').startOf('year');
             const yearEnd = yearStart.clone().endOf('year');
-            return (
-                dayjs(this.currentSpan.from)
-                    .utc()
-                    .isSame(yearStart, 'day') &&
-                dayjs(this.currentSpan.to)
-                    .utc()
-                    .isSame(yearEnd, 'day')
-            );
+            return dayjs(this.currentSpan.from).utc().isSame(yearStart, 'day') && dayjs(this.currentSpan.to).utc().isSame(yearEnd, 'day');
         },
         openDate() {
-            return this.dataSpan.timestampTo
-                .clone()
-                .subtract(1, 'day')
-                .toDate();
+            return this.dataSpan.timestampTo.clone().subtract(1, 'day').toDate();
         }
     },
     mounted() {
@@ -153,14 +129,8 @@ export default {
 
             if (dateFilter && dateFilter.timestampFrom) {
                 this.currentSpan = {
-                    from: dayjs
-                        .unix(dateFilter.timestampFrom)
-                        .utc()
-                        .toDate(),
-                    to: dayjs
-                        .unix(dateFilter.timestampTo)
-                        .utc()
-                        .toDate()
+                    from: dayjs.unix(dateFilter.timestampFrom).utc().toDate(),
+                    to: dayjs.unix(dateFilter.timestampTo).utc().toDate()
                 };
             }
         });
@@ -186,68 +156,36 @@ export default {
         },
         setPeriodLastMonth() {
             this.$refs.calendar.clearDate();
-            this.currentSpan.from = dayjs
-                .utc()
-                .subtract(1, 'month')
-                .startOf('month')
-                .toDate();
-            this.currentSpan.to = dayjs
-                .utc()
-                .subtract(1, 'month')
-                .endOf('month')
-                .toDate();
+            this.currentSpan.from = dayjs.utc().subtract(1, 'month').startOf('month').toDate();
+            this.currentSpan.to = dayjs.utc().subtract(1, 'month').endOf('month').toDate();
             this.emitToParent(this.currentSpan);
         },
         isNDaysRange(numberOfDays) {
             const NDaysDurationAsSeconds = numberOfDays * 24 * 60 * 60 - 1;
-            const secondsBetweenDates = dayjs
-                .utc(this.currentSpan.to)
-                .endOf('day')
-                .diff(dayjs.utc(this.currentSpan.from).startOf('day'), 'seconds');
+            const secondsBetweenDates = dayjs.utc(this.currentSpan.to).endOf('day').diff(dayjs.utc(this.currentSpan.from).startOf('day'), 'seconds');
             return this.isEndDateYesterday && NDaysDurationAsSeconds === secondsBetweenDates;
         },
         isPastPeriod(period) {
             const currentDateFilter = this.DATES[period];
             return (
-                dayjs(this.currentSpan.to)
-                    .startOf('day')
-                    .isSame(dayjs(currentDateFilter.to).startOf('day')) &&
-                dayjs(this.currentSpan.from)
-                    .startOf('day')
-                    .isSame(dayjs(currentDateFilter.from).startOf('day'))
+                dayjs(this.currentSpan.to).startOf('day').isSame(dayjs(currentDateFilter.to).startOf('day')) &&
+                dayjs(this.currentSpan.from).startOf('day').isSame(dayjs(currentDateFilter.from).startOf('day'))
             );
         },
         getPastDates(amount, period, yesterday = false) {
             const span = {};
-            span.from = dayjs
-                .utc()
-                .subtract(amount, period)
-                .startOf(period)
-                .toDate();
+            span.from = dayjs.utc().subtract(amount, period).startOf(period).toDate();
             if (yesterday) {
-                span.to = dayjs
-                    .utc()
-                    .subtract(1, 'day')
-                    .endOf('day')
-                    .toDate();
+                span.to = dayjs.utc().subtract(1, 'day').endOf('day').toDate();
             } else {
-                span.to = dayjs()
-                    .utc()
-                    .subtract(amount, period)
-                    .endOf(period)
-                    .toDate();
+                span.to = dayjs().utc().subtract(amount, period).endOf(period).toDate();
             }
             return span;
         },
         formatDate(date, range = true, year = false) {
             if (!range) return `${dayjs(date.from).format('MMM DD')}`;
-            if (!year)
-                return `${dayjs(date.from).format('MMM DD')} - ${dayjs(date.to)
-                    .subtract(1, 'day')
-                    .format('MMM DD')}`;
-            return `${dayjs(date.from).format('MMM DD, YYYY')} - ${dayjs(date.to)
-                .subtract(1, 'day')
-                .format('MMM DD, YYYY')}`;
+            if (!year) return `${dayjs(date.from).format('MMM DD')} - ${dayjs(date.to).subtract(1, 'day').format('MMM DD')}`;
+            return `${dayjs(date.from).format('MMM DD, YYYY')} - ${dayjs(date.to).subtract(1, 'day').format('MMM DD, YYYY')}`;
         }
     }
 };

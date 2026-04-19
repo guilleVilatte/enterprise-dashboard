@@ -71,7 +71,7 @@ export default {
     beforeMount() {
         window.addEventListener('keydown', this.onKeyPress);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('keydown', this.onKeyPress);
     },
     methods: {

@@ -107,6 +107,6 @@ class BillingCoupon {
 }
 /* eslint-enable max-params */
 
-export { STRIPE_PLANS, STRIPE_PRODUCTS, STRIPE_PRICING, DEFAULT_STRIPE_PLAN, BillingPlan, BillingInvoice, BillingSubscription, BillingShipping, BillingSource, BillingCustomer, BillingCoupon };
+export { BillingCoupon, BillingCustomer, BillingInvoice, BillingPlan, BillingShipping, BillingSource, BillingSubscription, DEFAULT_STRIPE_PLAN, STRIPE_PLANS, STRIPE_PRICING, STRIPE_PRODUCTS };
 
 /* eslint-enable max-classes-per-file */

@@ -36,7 +36,7 @@ export default {
         ...mapState('user', ['user'])
     },
     beforeRouteEnter(to, from, next) {
-        next(vm => {
+        next((vm) => {
             handleUrlChange(vm, from, next);
         });
     },

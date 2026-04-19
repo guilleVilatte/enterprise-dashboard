@@ -5,7 +5,7 @@ const configUrls = require('./config.json').urls;
 const testUtils = require('./dummy_server/utils');
 const configPremium = require('./dummy_server/config_premium');
 
-describe('Premium Trial Tier', function() {
+describe('Premium Trial Tier', function () {
     this.timeout(10000);
     /**
      * @type {Wendigo.Browser}

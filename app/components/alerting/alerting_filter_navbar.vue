@@ -65,19 +65,10 @@ export default {
             if (dateFilter) {
                 const periodKind = this.$route.params.section;
                 if (periodKind === PERIOD_SPAN_KINDS.monthly) {
-                    return dayjs
-                        .unix(dateFilter.timestampFrom)
-                        .utc()
-                        .format('MMMM YYYY');
+                    return dayjs.unix(dateFilter.timestampFrom).utc().format('MMMM YYYY');
                 } else {
-                    const periodFrom = dayjs
-                        .unix(dateFilter.timestampFrom)
-                        .utc()
-                        .format('MMM D, YYYY');
-                    const periodTo = dayjs
-                        .unix(dateFilter.timestampTo)
-                        .utc()
-                        .format('MMM D, YYYY');
+                    const periodFrom = dayjs.unix(dateFilter.timestampFrom).utc().format('MMM D, YYYY');
+                    const periodTo = dayjs.unix(dateFilter.timestampTo).utc().format('MMM D, YYYY');
                     return `${periodFrom} - ${periodTo}`;
                 }
             } else {
@@ -87,7 +78,7 @@ export default {
         getUsersTags(usersFilter) {
             const usersList = this.$store.getters['team/getAllTeamMembers'];
             const user = this.$store.state.user.user;
-            const firstLoad = Object.values(this.$store.state.filter.metrics ?? {}).every(m => m.status === STATUS.LOADING);
+            const firstLoad = Object.values(this.$store.state.filter.metrics ?? {}).every((m) => m.status === STATUS.LOADING);
 
             if (usersList.length < 2) {
                 return null;
@@ -95,7 +86,7 @@ export default {
 
             if (usersFilter) {
                 if (usersFilter.value.length === 1) {
-                    const userFilter = usersList.find(u => u.googleUserId === usersFilter.value[0]);
+                    const userFilter = usersList.find((u) => u.googleUserId === usersFilter.value[0]);
                     return userFilter.email;
                 } else {
                     return `${usersFilter.value.length} users`;

@@ -6,7 +6,7 @@ const YEARLY_2022 = '/api/campaigns/yearly-report-2022/invitations/';
 
 export default class ReferralApi extends ApiBase {
     static getStatus() {
-        return this.fetchData('/api/referral/status/').then(data => {
+        return this.fetchData('/api/referral/status/').then((data) => {
             return ReferralParser.parseStatus(data);
         });
     }

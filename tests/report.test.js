@@ -11,7 +11,7 @@ const testUtils = require('./dummy_server/utils');
 
 dayjs.extend(utc);
 
-describe('Report', function() {
+describe('Report', function () {
     this.timeout(15000);
     /**
      * @type {Wendigo.Browser}
@@ -33,10 +33,7 @@ describe('Report', function() {
 
         it('Report Title', async () => {
             await browser.assert.text('#report .column h2.title', 'my monthly report');
-            const month = dayjs()
-                .utc()
-                .subtract(1, 'month')
-                .format('MMMM YYYY');
+            const month = dayjs().utc().subtract(1, 'month').format('MMMM YYYY');
             await browser.assert.textContains('#filter-wrapper .tag', month);
         });
 
@@ -46,16 +43,8 @@ describe('Report', function() {
         });
 
         it('Report Url', async () => {
-            const startDate = dayjs()
-                .utc()
-                .subtract(1, 'month')
-                .startOf('month')
-                .unix();
-            const endDate = dayjs()
-                .utc()
-                .subtract(1, 'month')
-                .endOf('month')
-                .unix();
+            const startDate = dayjs().utc().subtract(1, 'month').startOf('month').unix();
+            const endDate = dayjs().utc().subtract(1, 'month').endOf('month').unix();
 
             const urlQs = qs.stringify({
                 'timestamp_from': startDate,
@@ -340,13 +329,7 @@ describe('Report', function() {
                 await browser.assert.not.class(activeFilterBtns[0], 'is-primary');
 
                 const pastWeek = dayjs.utc(currDate).subtract(1, 'week');
-                await browser.clickText(
-                    '#filter-wrapper .calendar',
-                    pastWeek
-                        .startOf('week')
-                        .add(2, 'days')
-                        .format('D')
-                );
+                await browser.clickText('#filter-wrapper .calendar', pastWeek.startOf('week').add(2, 'days').format('D'));
 
                 activeFilterBtns = await browser.findByText('#filter-wrapper', 'Past Week');
                 await browser.assert.class(activeFilterBtns[0], 'is-primary');
@@ -407,13 +390,7 @@ describe('Report', function() {
                 await browser.waitFor('#filter-wrapper .calendar');
                 await browser.assert.visible('#filter-wrapper .calendar');
 
-                await browser.assert.textContains(
-                    '#filter-wrapper',
-                    `Select any date range between Jun 26, 2018 and ${dayjs
-                        .utc(currDate)
-                        .subtract(1, 'day')
-                        .format('MMM D, YYYY')}.`
-                );
+                await browser.assert.textContains('#filter-wrapper', `Select any date range between Jun 26, 2018 and ${dayjs.utc(currDate).subtract(1, 'day').format('MMM D, YYYY')}.`);
             });
 
             // SKIP_RESON: needs wendigo to mock before page open
@@ -500,14 +477,8 @@ describe('Report', function() {
                 await browser.waitFor('#filter-wrapper');
 
                 const urlQs = qs.stringify({
-                    'timestamp_from': lastYear
-                        .clone()
-                        .startOf('year')
-                        .unix(),
-                    'timestamp_to': lastYear
-                        .clone()
-                        .endOf('year')
-                        .unix()
+                    'timestamp_from': lastYear.clone().startOf('year').unix(),
+                    'timestamp_to': lastYear.clone().endOf('year').unix()
                 });
 
                 await browser.waitForUrl(`${configUrls.reportCustom}?${urlQs}`);

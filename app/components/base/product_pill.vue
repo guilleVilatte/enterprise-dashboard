@@ -147,7 +147,7 @@ export default {
             }[this.pillType];
         },
         teamMembersText() {
-            if (this.pillType === PILL_TYPES.teamManager || this.pillType === PILL_TYPES.trialTeam) return this.teamMembers.map(m => m.email).join(', ');
+            if (this.pillType === PILL_TYPES.teamManager || this.pillType === PILL_TYPES.trialTeam) return this.teamMembers.map((m) => m.email).join(', ');
             else return null;
         },
         teamLeaderText() {

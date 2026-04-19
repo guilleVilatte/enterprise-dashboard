@@ -14,13 +14,13 @@ export default class TeamApi extends ApiBase {
     }
 
     static getTeams() {
-        return this.fetchData(TEAM_API_PREFIX).then(data => {
+        return this.fetchData(TEAM_API_PREFIX).then((data) => {
             return TeamParser.parseTeams(data);
         });
     }
 
     static getInvitations(kindPath) {
-        return this.fetchData(`${TEAM_API_PREFIX}invitations${kindPath}/`).then(data => {
+        return this.fetchData(`${TEAM_API_PREFIX}invitations${kindPath}/`).then((data) => {
             return InvitationParser.parseTeamInvitations(data);
         });
     }
@@ -49,7 +49,7 @@ export default class TeamApi extends ApiBase {
         return this.postData(`${TEAM_API_PREFIX}invitations/bulk/`, {
             team: teamId,
             emails: emails
-        }).then(data => {
+        }).then((data) => {
             return InvitationParser.parseTeamInvitations(data);
         });
     }

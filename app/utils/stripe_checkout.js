@@ -23,7 +23,7 @@ const stripe = new Promise((res, reg) => {
 });
 
 export function stripeElements() {
-    return stripe.then(s => s.elements({ locale: 'en' }));
+    return stripe.then((s) => s.elements({ locale: 'en' }));
 }
 
 class StripeError {
@@ -44,7 +44,7 @@ function getClientSecret({ isSetup, isLegacyMethod }) {
         preCheckoutProm = BillingApi.preCheckoutSetup();
     }
     if (preCheckoutProm) {
-        return preCheckoutProm.then(res => res.client_secret);
+        return preCheckoutProm.then((res) => res.client_secret);
     } else return null;
 }
 
@@ -59,18 +59,18 @@ function getPaymentMethodId({ isSetup, isLegacyMethod, clientSecret }, { cardEle
         };
         if (isSetup) {
             if (isLegacyMethod) {
-                (await stripe).createToken(cardElement, { name }).then(response => {
+                (await stripe).createToken(cardElement, { name }).then((response) => {
                     if (response.error) rej(new StripeConfirmError(response.error.message));
                     else res(response.token.id);
                 });
             } else {
-                return (await stripe).confirmCardSetup(clientSecret, confirmData).then(response => {
+                return (await stripe).confirmCardSetup(clientSecret, confirmData).then((response) => {
                     if (response.error) rej(new StripeConfirmError(response.error.message));
                     else res(response.setupIntent.payment_method);
                 });
             }
         } else {
-            return (await stripe).confirmCardSetup(clientSecret, confirmData).then(response => {
+            return (await stripe).confirmCardSetup(clientSecret, confirmData).then((response) => {
                 if (response.error) rej(new StripeConfirmError(response.error.message));
                 else res(response.setupIntent.id);
             });

@@ -92,7 +92,7 @@
                 </div>
                 <div class="tile is-parent">
                     <metric-wrapper v-bind="METRICS_SETUP[METRIC_CARDS.topInteractions]" metric-component-name="TopInteractions">
-                        <template v-if="showCsvExport" v-slot:headerTitleAction>
+                        <template v-if="showCsvExport" #headerTitleAction>
                             <export-button export-type="topInteractions" event-name="export-top-interactions" :disabled="!hasCurrentSpan"></export-button>
                         </template>
                     </metric-wrapper>

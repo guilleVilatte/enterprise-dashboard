@@ -9,7 +9,7 @@ const ALERTING_URLS = {
 
 export default class AlertingApi extends ApiBase {
     static getCustomMetrics() {
-        return this.fetchData(`${ALERTING_URLS.customMetrics}`).then(data => AlertingParser.parseCustomMetricList(data));
+        return this.fetchData(`${ALERTING_URLS.customMetrics}`).then((data) => AlertingParser.parseCustomMetricList(data));
     }
 
     static setCustomMetric(metric) {
@@ -21,7 +21,7 @@ export default class AlertingApi extends ApiBase {
     }
 
     static getAlerts() {
-        return this.fetchData(ALERTING_URLS.alerts).then(data => AlertingParser.parseAlertList(data));
+        return this.fetchData(ALERTING_URLS.alerts).then((data) => AlertingParser.parseAlertList(data));
     }
 
     static setAlert(alert) {
@@ -33,7 +33,7 @@ export default class AlertingApi extends ApiBase {
     }
 
     static getEmailAction(alertId) {
-        return this.fetchData(`${ALERTING_URLS.alerts}${alertId}/${ALERTING_URLS.emailActions}`).then(data => data.results[0]);
+        return this.fetchData(`${ALERTING_URLS.alerts}${alertId}/${ALERTING_URLS.emailActions}`).then((data) => data.results[0]);
     }
 
     static setEmailAction(alertId, action) {

@@ -186,7 +186,7 @@ const router = createRouter({
 
 const originalPush = router.push.bind(router);
 router.push = function push(location) {
-    return originalPush(location).catch(err => {
+    return originalPush(location).catch((err) => {
         if (!err || err.name !== 'NavigationDuplicated') {
             throw err;
         }

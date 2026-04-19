@@ -20,9 +20,7 @@
                         <members-input :onboarding="true" :is-batch="true" :add-now="true" :send-now="true"></members-input>
                     </div>
                 </div>
-                <button v-if="onboardingBatch.progress >= 100" class="button premium p-6 font-bold text-gray-900 mx-auto mt-24" @click="$emit('close-batchload')">
-                    See your Email Meter report
-                </button>
+                <button v-if="onboardingBatch.progress >= 100" class="button premium p-6 font-bold text-gray-900 mx-auto mt-24" @click="$emit('close-batchload')">See your Email Meter report</button>
             </div>
         </div>
         <div

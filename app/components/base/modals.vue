@@ -81,7 +81,7 @@ export default {
         };
     },
     watch: {
-        display: function() {
+        display: function () {
             this.$emit('lock-scroll');
         }
     },
@@ -90,7 +90,7 @@ export default {
         this.$bus.on(this.$bus.events.closeModal, this.closeModal);
         window.addEventListener('keydown', this.onKeyPress);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.showModal, this.openModal);
         this.$bus.off(this.$bus.events.closeModal, this.closeModal);
         window.removeEventListener('keydown', this.onKeyPress);

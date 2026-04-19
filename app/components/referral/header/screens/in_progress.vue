@@ -8,9 +8,7 @@
                         and get Pro free for 1 month
                     </h3>
                     <h3 v-else class="title is-3 is-size-4-mobile has-text-white has-text-centered">You're {{ 5 - starsCount }} friends away from a month of free Pro!</h3>
-                    <p class="has-text-centered">
-                        Get 1 free month as soon as all 5 friends have signed up. If they later purchase Pro themselves, we'll give you another free month!
-                    </p>
+                    <p class="has-text-centered">Get 1 free month as soon as all 5 friends have signed up. If they later purchase Pro themselves, we'll give you another free month!</p>
                 </div>
                 <div class="column is-full is-flex flex-col items-center">
                     <div class="is-flex justify-center">

@@ -2,7 +2,7 @@ const Wendigo = require('wendigo');
 
 const configUrls = require('./config.json').urls;
 
-describe('Enterprise Baits', function() {
+describe('Enterprise Baits', function () {
     this.timeout(10000);
     /**
      * @type {Wendigo.Browser}

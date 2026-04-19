@@ -2,7 +2,7 @@ import { Team, TEAM_MEMBER_STATUS, TeamMember } from '../../models/team';
 
 export default class TeamParser {
     static parseTeams(data) {
-        return data.results.map(t => {
+        return data.results.map((t) => {
             const teamMembersParsed = this._parseTeamMembers(t.members);
             const teamLeaderParsed = this._parseTeamMembers([t.leader])[0];
             return new Team(
@@ -18,7 +18,7 @@ export default class TeamParser {
     }
 
     static _parseTeamMembers(members) {
-        return members.map(member => {
+        return members.map((member) => {
             return new TeamMember({
                 id: member.id,
                 email: member.email,

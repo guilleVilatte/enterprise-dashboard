@@ -10,9 +10,9 @@
 import { mapState } from 'vuex';
 
 import PAGE_NAMES from '../../router/pages';
+import Notification from '../notifications/notification.vue';
 import NotificationBatch from '../notifications/notification_batch.vue';
 import { NotificationData } from '../notifications/notification_data';
-import Notification from '../notifications/notification.vue';
 
 const DEFAULT_TIMELAPSE = 5000;
 
@@ -45,7 +45,7 @@ export default {
             this.scroll = document.documentElement.scrollTop * 0.7;
         });
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.notification, this.onNotification);
     },
     methods: {
@@ -60,7 +60,7 @@ export default {
             }
         },
         onClose(key) {
-            this.notificationsData = this.notificationsData.filter(n => n.key !== key);
+            this.notificationsData = this.notificationsData.filter((n) => n.key !== key);
         }
     }
 };

@@ -42,17 +42,17 @@ export default {
          * @param {string} path - Page path
          * @returns {string} path with serialized QS
          */
-        pathToFilteredPath: state => path => {
+        pathToFilteredPath: (state) => (path) => {
             const currentFilters = state.filters[path] || {};
             const query = FilterUtils.flattenFilters(currentFilters);
             return `${path}?${query}`;
         },
         summaryDiff(state) {
             if (state.previousSummary === null || state.metrics === null) return null;
-            const previousMetricsLoaded = Object.values(state.previousSummary).every(m => m.status === STATUS.LOADED);
+            const previousMetricsLoaded = Object.values(state.previousSummary).every((m) => m.status === STATUS.LOADED);
             const currentMetricsLoaded = Object.keys(state.metrics)
-                .filter(name => Object.keys(METRIC_TYPE.PREVIOUS_SUMMARY).includes(name))
-                .every(name => state.metrics[name].status === STATUS.LOADED);
+                .filter((name) => Object.keys(METRIC_TYPE.PREVIOUS_SUMMARY).includes(name))
+                .every((name) => state.metrics[name].status === STATUS.LOADED);
 
             if (!previousMetricsLoaded || !currentMetricsLoaded) return null;
 
@@ -108,7 +108,7 @@ export default {
             const newMetrics = MetricsAPI.fetchMetrics(metrics, qsFilters, appReferrer);
             for (const metricName in newMetrics) {
                 if (Object.prototype.hasOwnProperty.call(metrics, metricName)) {
-                    newMetrics[metricName].then(res => {
+                    newMetrics[metricName].then((res) => {
                         context.commit('updateMetric', res);
                     });
                 }
@@ -131,7 +131,7 @@ export default {
 
                 const newMetrics = MetricsAPI.fetchMetrics(METRIC_TYPE.PREVIOUS_SUMMARY, newFiltersQs);
 
-                Promise.all(Object.values(newMetrics)).then(previousSummary => {
+                Promise.all(Object.values(newMetrics)).then((previousSummary) => {
                     previousSummary = previousSummary.reduce((acc, metric) => {
                         const key = Object.keys(metric)[0];
                         acc[key] = metric[key];

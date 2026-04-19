@@ -12,14 +12,8 @@ export default {
     methods: {
         emitToParent(dataSpan) {
             if (!dataSpan.from || !dataSpan.to) return this.$emit('filterUpdate', null);
-            const tsFrom = dayjs(dataSpan.from)
-                .utc()
-                .startOf('day')
-                .unix();
-            const tsTo = dayjs(dataSpan.to)
-                .utc()
-                .endOf('day')
-                .unix();
+            const tsFrom = dayjs(dataSpan.from).utc().startOf('day').unix();
+            const tsTo = dayjs(dataSpan.to).utc().endOf('day').unix();
             this.$emit('filterUpdate', new DateFilter(tsFrom, tsTo));
         }
     }

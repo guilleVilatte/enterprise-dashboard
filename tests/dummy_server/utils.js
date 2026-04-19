@@ -24,7 +24,7 @@ async function fillStripeModal(browser, stripeData) {
     await browser.wait(1000);
 
     const regex = /^__privateStripeFrame/;
-    const frames = await browser.page.frames().filter(f => {
+    const frames = await browser.page.frames().filter((f) => {
         return regex.exec(f._name); // eslint-disable-line no-underscore-dangle
     });
 
@@ -53,7 +53,7 @@ async function fillStripeCard(browser, stripeData) {
     await browser.wait(1000);
 
     const regex = /^__privateStripeFrame/;
-    const frames = await browser.page.frames().filter(f => {
+    const frames = await browser.page.frames().filter((f) => {
         return regex.exec(f._name); // eslint-disable-line no-underscore-dangle
     });
 
@@ -74,10 +74,7 @@ async function fillStripeCard(browser, stripeData) {
     await browser.wait(50);
 }
 
-const waffleWithoutYearly2020 = fs
-    .readFileSync(`${__dirname}/dummy_data/dummywaffle`)
-    .toString()
-    .replace("yearly_report_2022': true", "yearly_report_2022': false");
+const waffleWithoutYearly2020 = fs.readFileSync(`${__dirname}/dummy_data/dummywaffle`).toString().replace("yearly_report_2022': true", "yearly_report_2022': false");
 
 module.exports = {
     mockEndpoints: mockEndpoints,

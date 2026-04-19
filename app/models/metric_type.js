@@ -18,44 +18,46 @@ class MetricType {
 }
 
 const REPORT = {
-    totalUniqueSenders: new MetricType('totalUniqueSenders', { isPremium: false }, '/bqi/received_messages_list_by_sender', res => res.length),
-    totalEmailsReceived: new MetricType('totalEmailsReceived', { isPremium: false }, '/bqi/total_received_emails', res => res[0].count),
-    totalReceivedAndAnswered: new MetricType('totalReceivedAndAnswered', { isPremium: false }, '/bqi/reply_times', res => res[0].total_replied_emails),
-    totalDirectMessages: new MetricType('totalDirectMessages', { isPremium: false }, '/bqi/received_direct_messages', res => bqiParserHelper.getMetricCountOrZero(res, 'message_type', 'to')),
-    totalIndirectMessages: new MetricType('totalIndirectMessages', { isPremium: false }, '/bqi/received_direct_messages', res => bqiParserHelper.getMetricCountOrZero(res, 'message_type', 'cc')),
-    totalOtherMessages: new MetricType('totalOtherMessages', { isPremium: false }, '/bqi/received_direct_messages', res => bqiParserHelper.getMetricCountOrZero(res, 'message_type', 'others')),
-    totalInternalMessagesReceived: new MetricType('totalInternalMessagesReceived', { isPremium: false }, '/bqi/received_internal_vs_external_emails', res => {
+    totalUniqueSenders: new MetricType('totalUniqueSenders', { isPremium: false }, '/bqi/received_messages_list_by_sender', (res) => res.length),
+    totalEmailsReceived: new MetricType('totalEmailsReceived', { isPremium: false }, '/bqi/total_received_emails', (res) => res[0].count),
+    totalReceivedAndAnswered: new MetricType('totalReceivedAndAnswered', { isPremium: false }, '/bqi/reply_times', (res) => res[0].total_replied_emails),
+    totalDirectMessages: new MetricType('totalDirectMessages', { isPremium: false }, '/bqi/received_direct_messages', (res) => bqiParserHelper.getMetricCountOrZero(res, 'message_type', 'to')),
+    totalIndirectMessages: new MetricType('totalIndirectMessages', { isPremium: false }, '/bqi/received_direct_messages', (res) => bqiParserHelper.getMetricCountOrZero(res, 'message_type', 'cc')),
+    totalOtherMessages: new MetricType('totalOtherMessages', { isPremium: false }, '/bqi/received_direct_messages', (res) => bqiParserHelper.getMetricCountOrZero(res, 'message_type', 'others')),
+    totalInternalMessagesReceived: new MetricType('totalInternalMessagesReceived', { isPremium: false }, '/bqi/received_internal_vs_external_emails', (res) => {
         return bqiParserHelper.getMetricCountOrZero(res, 'internal_vs_external', 'internal');
     }),
-    totalExternalMessagesReceived: new MetricType('totalExternalMessagesReceived', { isPremium: false }, '/bqi/received_internal_vs_external_emails', res => {
+    totalExternalMessagesReceived: new MetricType('totalExternalMessagesReceived', { isPremium: false }, '/bqi/received_internal_vs_external_emails', (res) => {
         return bqiParserHelper.getMetricCountOrZero(res, 'internal_vs_external', 'external');
     }),
-    receivedHistogram: new MetricType('receivedHistogram', { isPremium: false }, '/bqi/received_emails_histogram', res => bqiParserHelper.proccessByDaySeries(res, 'unit', 'count'), { unit: 'days' }),
-    totalUniqueRecipients: new MetricType('totalUniqueRecipients', { isPremium: false }, '/bqi/sent_messages_list_by_recipient', res => res.length),
-    totalSentAndAnswered: new MetricType('totalSentAndAnswered', { isPremium: false }, '/bqi/sent_reply_times', res => res[0].total_replied_emails),
-    totalEmailsSent: new MetricType('totalEmailsSent', { isPremium: false }, '/bqi/total_sent_emails', res => res[0].count),
-    totalNewThreadsReplies: new MetricType('totalNewThreadsReplies', { isPremium: false }, '/bqi/new_threads', res => bqiParserHelper.getMetricCountOrZero(res, 'new_threads', 'replies')),
-    totalNewThreads: new MetricType('totalNewThreads', { isPremium: false }, '/bqi/new_threads', res => bqiParserHelper.getMetricCountOrZero(res, 'new_threads', 'new_threads')),
-    totalInternalMessagesSent: new MetricType('totalInternalMessagesSent', { isPremium: false }, '/bqi/sent_internal_vs_external_emails', res => {
+    receivedHistogram: new MetricType('receivedHistogram', { isPremium: false }, '/bqi/received_emails_histogram', (res) => bqiParserHelper.proccessByDaySeries(res, 'unit', 'count'), {
+        unit: 'days'
+    }),
+    totalUniqueRecipients: new MetricType('totalUniqueRecipients', { isPremium: false }, '/bqi/sent_messages_list_by_recipient', (res) => res.length),
+    totalSentAndAnswered: new MetricType('totalSentAndAnswered', { isPremium: false }, '/bqi/sent_reply_times', (res) => res[0].total_replied_emails),
+    totalEmailsSent: new MetricType('totalEmailsSent', { isPremium: false }, '/bqi/total_sent_emails', (res) => res[0].count),
+    totalNewThreadsReplies: new MetricType('totalNewThreadsReplies', { isPremium: false }, '/bqi/new_threads', (res) => bqiParserHelper.getMetricCountOrZero(res, 'new_threads', 'replies')),
+    totalNewThreads: new MetricType('totalNewThreads', { isPremium: false }, '/bqi/new_threads', (res) => bqiParserHelper.getMetricCountOrZero(res, 'new_threads', 'new_threads')),
+    totalInternalMessagesSent: new MetricType('totalInternalMessagesSent', { isPremium: false }, '/bqi/sent_internal_vs_external_emails', (res) => {
         return bqiParserHelper.getMetricCountOrZero(res, 'internal_vs_external', 'internal');
     }),
-    totalExternalMessagesSent: new MetricType('totalExternalMessagesSent', { isPremium: false }, '/bqi/sent_internal_vs_external_emails', res => {
+    totalExternalMessagesSent: new MetricType('totalExternalMessagesSent', { isPremium: false }, '/bqi/sent_internal_vs_external_emails', (res) => {
         return bqiParserHelper.getMetricCountOrZero(res, 'internal_vs_external', 'external');
     }),
-    sentHistogram: new MetricType('sentHistogram', { isPremium: false }, '/bqi/sent_emails_histogram', res => bqiParserHelper.proccessByDaySeries(res, 'unit', 'count'), { unit: 'days' }),
-    minReplyTime: new MetricType('minReplyTime', { isPremium: false }, '/bqi/reply_times', res => res[0].min_reply_time),
-    averageFirstResponseTime: new MetricType('averageFirstResponseTime', { isPremium: false }, '/bqi/reply_times', res => res[0].avg_first_reply),
-    averageResponseTime: new MetricType('averageResponseTime', { isPremium: false }, '/bqi/reply_times', res => res[0].avg_reply_time),
+    sentHistogram: new MetricType('sentHistogram', { isPremium: false }, '/bqi/sent_emails_histogram', (res) => bqiParserHelper.proccessByDaySeries(res, 'unit', 'count'), { unit: 'days' }),
+    minReplyTime: new MetricType('minReplyTime', { isPremium: false }, '/bqi/reply_times', (res) => res[0].min_reply_time),
+    averageFirstResponseTime: new MetricType('averageFirstResponseTime', { isPremium: false }, '/bqi/reply_times', (res) => res[0].avg_first_reply),
+    averageResponseTime: new MetricType('averageResponseTime', { isPremium: false }, '/bqi/reply_times', (res) => res[0].avg_reply_time),
     timeBeforeFirstResponse: new MetricType('timeBeforeFirstResponse', { isPremium: false }, '/bqi/reply_times_histogram', bqiParserHelper.processTimeDataSeries),
     topInteractions: new MetricType('topInteractions', { isPremium: false }, '/bqi/top_interactions', bqiParserHelper.processTopInteractionField, { 'group_by': 'address' }),
     topInteractionsByDomain: new MetricType('topInteractionsByDomain', { isPremium: false }, '/bqi/top_interactions', bqiParserHelper.processTopInteractionField, { 'group_by': 'domain' }),
-    receivedHeatmap: new MetricType('receivedHeatmap', { isPremium: false }, '/bqi/received_emails_heatmap', res => res),
-    sentHeatmap: new MetricType('sentHeatmap', { isPremium: false }, '/bqi/sent_emails_heatmap', res => res),
-    responseTimeTrends: new MetricType('responseTimeTrends', { isPremium: true }, '/bqi/response_time_trends', res => bqiParserHelper.proccessByDaySeries(res, 'date', 'avg_reply_time'))
+    receivedHeatmap: new MetricType('receivedHeatmap', { isPremium: false }, '/bqi/received_emails_heatmap', (res) => res),
+    sentHeatmap: new MetricType('sentHeatmap', { isPremium: false }, '/bqi/sent_emails_heatmap', (res) => res),
+    responseTimeTrends: new MetricType('responseTimeTrends', { isPremium: true }, '/bqi/response_time_trends', (res) => bqiParserHelper.proccessByDaySeries(res, 'date', 'avg_reply_time'))
 };
 
 const CSV_EXPORT = {
-    csvExport: new MetricType('csvExport', { isPremium: false }, '/bqi/csv_export', res => res)
+    csvExport: new MetricType('csvExport', { isPremium: false }, '/bqi/csv_export', (res) => res)
 };
 
 const PREVIOUS_SUMMARY = {
@@ -77,25 +79,25 @@ const TEAM = {
 };
 
 const TEAM_PAYWALL = {
-    totalEmailsReceived: new MetricType('totalEmailsReceived', { isPremium: false }, '/bqi/total_received_emails', res => res[0].count),
-    totalEmailsSent: new MetricType('totalEmailsSent', { isPremium: false }, '/bqi/total_sent_emails', res => res[0].count),
+    totalEmailsReceived: new MetricType('totalEmailsReceived', { isPremium: false }, '/bqi/total_received_emails', (res) => res[0].count),
+    totalEmailsSent: new MetricType('totalEmailsSent', { isPremium: false }, '/bqi/total_sent_emails', (res) => res[0].count),
     averageResponseTime: REPORT.averageResponseTime,
-    totalReceivedAndAnswered: new MetricType('totalReceivedAndAnswered', { isPremium: false }, '/bqi/reply_times', res => res[0].total_replied_emails)
+    totalReceivedAndAnswered: new MetricType('totalReceivedAndAnswered', { isPremium: false }, '/bqi/reply_times', (res) => res[0].total_replied_emails)
 };
 
 const CUSTOM_METRICS = {
     sentHistogram: REPORT.sentHistogram,
     receivedHistogram: REPORT.receivedHistogram,
-    responseTimeTrendsWeighted: new MetricType('responseTimeTrendsWeighted', { isPremium: true }, '/bqi/response_time_trends', res => bqiParserHelper.proccessResponseTimeTrendsWeighted(res), {
+    responseTimeTrendsWeighted: new MetricType('responseTimeTrendsWeighted', { isPremium: true }, '/bqi/response_time_trends', (res) => bqiParserHelper.proccessResponseTimeTrendsWeighted(res), {
         'unit': 'days',
         'custom_metric': 'true',
         'group_by_primary_address': 'true'
     }),
-    sentHistogramTeam: new MetricType('sentHistogramTeam', { isPremium: false }, '/bqi/sent_emails_histogram', res => bqiParserHelper.proccessByDaySeriesList(res, 'unit', 'count'), {
+    sentHistogramTeam: new MetricType('sentHistogramTeam', { isPremium: false }, '/bqi/sent_emails_histogram', (res) => bqiParserHelper.proccessByDaySeriesList(res, 'unit', 'count'), {
         unit: 'days',
         'group_by_primary_address': 'true'
     }),
-    receivedHistogramTeam: new MetricType('receivedHistogramTeam', { isPremium: false }, '/bqi/received_emails_histogram', res => bqiParserHelper.proccessByDaySeriesList(res, 'unit', 'count'), {
+    receivedHistogramTeam: new MetricType('receivedHistogramTeam', { isPremium: false }, '/bqi/received_emails_histogram', (res) => bqiParserHelper.proccessByDaySeriesList(res, 'unit', 'count'), {
         unit: 'days',
         'group_by_primary_address': 'true'
     }),
@@ -103,7 +105,7 @@ const CUSTOM_METRICS = {
         'responseTimeTrendsWeightedTeam',
         { isPremium: true },
         '/bqi/response_time_trends',
-        res => bqiParserHelper.proccessResponseTimeTrendsWeightedList(res),
+        (res) => bqiParserHelper.proccessResponseTimeTrendsWeightedList(res),
         {
             'unit': 'days',
             'custom_metric': 'true',

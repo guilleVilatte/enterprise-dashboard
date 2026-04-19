@@ -68,7 +68,7 @@ export default {
     },
     methods: {
         checkName() {
-            const nameUsed = this.metricAlerts.some(alert => alert.name === this.alertName && alert.id !== this.currentAlert.id);
+            const nameUsed = this.metricAlerts.some((alert) => alert.name === this.alertName && alert.id !== this.currentAlert.id);
             if (nameUsed) this.nameError = true;
             else this.$emit('set-name', this.alertName);
         },

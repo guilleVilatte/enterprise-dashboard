@@ -6,7 +6,7 @@ const apiEndpoints = require('./dummy_server/api_endpoints');
 const configUrls = require('./config.json').urls;
 const testUtils = require('./dummy_server/utils');
 
-describe('My Account', function() {
+describe('My Account', function () {
     this.timeout(20000);
     this.retries(3);
     /**

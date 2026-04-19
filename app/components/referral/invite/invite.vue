@@ -212,7 +212,7 @@ export default {
             if (emailFromInput) {
                 this.emailNotInList = '';
                 this.invitationInputStatus = this.invitationInputStatuses.WORKING;
-                this.$emit('send-invitation', email, success => {
+                this.$emit('send-invitation', email, (success) => {
                     if (success) {
                         this.invitationInputStatus = this.invitationInputStatuses.SENT;
                     } else {

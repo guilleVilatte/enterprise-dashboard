@@ -13,20 +13,14 @@
         <div v-else-if="metricsLoading" class="is-flex flex-col flex-1 justify-center items-center has-text-centered">
             <spinner></spinner>
             <template v-if="!initLoading">
-                <p class="has-text-weight-bold mb-0 mt-4">
-                    This is taking some time
-                </p>
-                <p>
-                    Our robots are working to get the numbers
-                </p>
+                <p class="has-text-weight-bold mb-0 mt-4">This is taking some time</p>
+                <p>Our robots are working to get the numbers</p>
             </template>
         </div>
         <template v-else-if="metricsLoadingFailed">
             <div class="is-flex flex-col flex-1 items-center justify-center has-text-centered">
                 <img class="mb-4" src="../../../../resources/static/images/alert.svg" alt="Metric not loaded" />
-                <p class="has-text-weight-bold mb-0">
-                    We're having some trouble retrieving this data
-                </p>
+                <p class="has-text-weight-bold mb-0">We're having some trouble retrieving this data</p>
                 <p>Our engineers have been notified and are working on it. Feel free to <a href="mailto:hello@emailmeter.com">get in touch</a> if you see this message again</p>
             </div>
         </template>
@@ -115,17 +109,17 @@ export default {
             return ctaComponents[this.metricComponentName];
         },
         metricsLoaded() {
-            return this.requiredMetrics.every(metric => this.metrics[metric.name].status === STATUS.LOADED);
+            return this.requiredMetrics.every((metric) => this.metrics[metric.name].status === STATUS.LOADED);
         },
         metricsLoading() {
-            return this.requiredMetrics.some(metric => this.metrics[metric.name].status === STATUS.LOADING);
+            return this.requiredMetrics.some((metric) => this.metrics[metric.name].status === STATUS.LOADING);
         },
         metricsLoadingFailed() {
-            return this.requiredMetrics.some(metric => this.metrics[metric.name].status === STATUS.ERROR);
+            return this.requiredMetrics.some((metric) => this.metrics[metric.name].status === STATUS.ERROR);
         },
         canShowMetric() {
             const canHavePremiumMetrics = this.user.permissions(this.$em.constants.USER_PERMISSIONS.canHavePremiumMetrics);
-            return this.requiredMetrics.some(m => canHavePremiumMetrics || !m.isPremium);
+            return this.requiredMetrics.some((m) => canHavePremiumMetrics || !m.isPremium);
         }
     },
     mounted() {

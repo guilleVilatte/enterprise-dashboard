@@ -1,7 +1,7 @@
 <template>
     <div v-if="onboardingProfile" class="box" :class="{ 'mb-10': isMobile }">
         <level-setting icon="em-icon graph" title="Benchmarks" subtitle="To compare yourself or your team with benchmarks, we need your consent to anonymize and aggregate your data" class="is-mobile">
-            <template v-slot:field>
+            <template #field>
                 <div class="field">
                     <input id="benchmark" v-model="allowBenchmark" type="checkbox" name="benchmark" class="switch is-rounded is-primary" checked="checked" />
                     <label for="benchmark"></label>
@@ -17,7 +17,7 @@
                     :selected="getSelectedOpt(k)"
                     :field="question.field"
                     :placeholder="getFieldPlaceholder(k)"
-                    @select="val => selectOption(val, VALUES[k], k)"
+                    @select="(val) => selectOption(val, VALUES[k], k)"
                 ></drop-down>
                 <country-drop-down v-else :current-country="currentCountry" @select="saveCountry"></country-drop-down>
             </div>
@@ -134,10 +134,10 @@ export default {
                 });
         },
         getChoices(options) {
-            return options.map(m => m.label);
+            return options.map((m) => m.label);
         },
         selectOption(opt, choices, field) {
-            const selection = choices.find(choice => choice.label === opt);
+            const selection = choices.find((choice) => choice.label === opt);
             const camelField = this.camelize(field);
             this.profile[camelField] = selection.value;
         },
@@ -146,7 +146,7 @@ export default {
         },
         getSelectedOpt(field) {
             const val = this.profile[this.camelize(field)];
-            if (val) return VALUES[field].find(opt => opt.value === val)?.label;
+            if (val) return VALUES[field].find((opt) => opt.value === val)?.label;
             else return null;
         },
         getFieldPlaceholder(k) {

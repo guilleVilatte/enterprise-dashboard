@@ -39,7 +39,7 @@ export default {
     actions: {
         fetchUser(context) {
             return UserApi.info()
-                .then(user => {
+                .then((user) => {
                     context.commit('setUser', user);
                     context.commit(
                         'filter/setDataSpan',
@@ -51,7 +51,7 @@ export default {
                     );
                     return user;
                 })
-                .catch(err => {
+                .catch((err) => {
                     const hadResponse = Boolean(err?.debug?.responseInfo);
                     const status = err?.debug?.responseInfo?.status ?? null;
                     const isAuthFailure = status === 401 || status === 403;
@@ -69,7 +69,7 @@ export default {
                 });
         },
         updateUserConfig(context, configData) {
-            return UserApi.updateUserConfig(configData).then(config => {
+            return UserApi.updateUserConfig(configData).then((config) => {
                 context.commit('updateConfig', config);
             });
         },
@@ -79,7 +79,7 @@ export default {
             });
         },
         getOnboardingProfile(context) {
-            return UserApi.getOnboardingProfile().then(config => {
+            return UserApi.getOnboardingProfile().then((config) => {
                 context.commit('setOnboardingProfile', config);
                 return config;
             });

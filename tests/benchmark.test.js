@@ -4,7 +4,7 @@ const configUrls = require('./config.json').urls;
 const testUtils = require('./dummy_server/utils');
 const apiEndpoints = require('./dummy_server/api_endpoints');
 
-describe('Benchmarking', function() {
+describe('Benchmarking', function () {
     this.timeout(20000);
     /**
      * @type {Wendigo.Browser}

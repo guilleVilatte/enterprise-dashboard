@@ -16,10 +16,7 @@ import utils from './utils/utils';
 import waffleDefaults from './utils/waffle';
 
 Vue.filter('formatDate', (timestamp, format = 'MMM D, YYYY') => {
-    return dayjs
-        .unix(timestamp)
-        .utc()
-        .format(format);
+    return dayjs.unix(timestamp).utc().format(format);
 });
 
 Vue.filter('formatCurrency', utils.formatCurrency);
@@ -40,7 +37,7 @@ registerAppInstance(app);
 
 app.use(router);
 app.use(store);
-app.component('apexchart', ApexChartCompat);
+app.component('Apexchart', ApexChartCompat);
 app.use(ClientTable, {}, false, 'bulma', 'default');
 
 app.config.globalProperties.$bus = new AppBus();

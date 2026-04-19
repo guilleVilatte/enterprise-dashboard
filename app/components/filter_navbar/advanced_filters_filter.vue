@@ -16,7 +16,7 @@
                 :filters="filters"
                 :clean-filters="cleanFilters"
                 :from-custom-metric="fromCustomMetric"
-                @filterUpdate="$emit('filterUpdate', $event)"
+                @filter-update="$emit('filterUpdate', $event)"
                 @show-error-message="showError"
             ></advanced-filters-group>
             <div v-if="readOnly" class="mt-6">

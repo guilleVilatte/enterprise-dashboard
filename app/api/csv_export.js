@@ -27,7 +27,7 @@ function getMetrics(metricTypes, metrics, date) {
     if (date.dateFrom) {
         const dates = [date.dateFrom, date.dateTo];
         headers.push(...['Date Range Start', 'Date Range End']);
-        Object.keys(data).forEach(k => {
+        Object.keys(data).forEach((k) => {
             data[k].push(...dates);
         });
     }

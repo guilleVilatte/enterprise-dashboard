@@ -69,14 +69,14 @@ export default {
         ...mapState('user', ['user']),
         ...mapGetters('team', ['firstTeam']),
         filteredUsersList() {
-            return this.usersList.filter(u => {
+            return this.usersList.filter((u) => {
                 return u.email.toLowerCase().indexOf(this.searchTerm.trim().toLowerCase()) !== -1;
             });
         }
     },
     watch: {
         selectedUsers(newVal) {
-            const usersFilter = new UsersFilter(newVal.map(u => u.googleUserId));
+            const usersFilter = new UsersFilter(newVal.map((u) => u.googleUserId));
             if (this.loaded) {
                 this.$emit('filterUpdate', usersFilter);
             } else {
@@ -95,12 +95,12 @@ export default {
                         newVal &&
                         !utils.equalArrays(
                             newVal.value,
-                            this.selectedUsers.map(u => u.googleUserId)
+                            this.selectedUsers.map((u) => u.googleUserId)
                         )
                     ) {
                         const selected = newVal.value
-                            .map(gid => {
-                                const user = this.filteredUsersList.find(currentValue => {
+                            .map((gid) => {
+                                const user = this.filteredUsersList.find((currentValue) => {
                                     return currentValue.googleUserId === gid;
                                 });
                                 return user;
@@ -128,7 +128,7 @@ export default {
                 this.selectAllUsers();
                 this.loaded = true;
             } else {
-                this.selectedUsers = this.usersList.filter(u => u.googleUserId === this.user.googleUserId);
+                this.selectedUsers = this.usersList.filter((u) => u.googleUserId === this.user.googleUserId);
             }
         },
         selectAllUsers() {

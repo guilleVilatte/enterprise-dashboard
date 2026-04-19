@@ -70,7 +70,7 @@ export default {
         }
         this.inputText = this.metric.name ?? '';
 
-        window.onpopstate = event => {
+        window.onpopstate = (event) => {
             if (event.state) this.$emit('back');
         };
         this.$emit('set-previous', 'metricSelector');
@@ -85,7 +85,7 @@ export default {
             return !(name?.length && !this.isRepeated(name));
         },
         isRepeated(name) {
-            if (this.customMetrics.some(e => e.name === name && this.metric.id !== e.id)) {
+            if (this.customMetrics.some((e) => e.name === name && this.metric.id !== e.id)) {
                 this.showRepeatedNameE = true;
                 return true;
             }

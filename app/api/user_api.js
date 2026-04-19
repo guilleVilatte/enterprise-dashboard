@@ -15,7 +15,7 @@ const URLS = {
 
 export default class UserApi extends ApiBase {
     static info() {
-        return this.fetchData(URLS.userInfo).then(data => {
+        return this.fetchData(URLS.userInfo).then((data) => {
             window.USER_TOKEN = data.token_key;
             return UserParser.parseUser(data);
         });
@@ -26,13 +26,13 @@ export default class UserApi extends ApiBase {
     }
 
     static updateUserConfig(config) {
-        return this.postData(URLS.userInfo, config, 'PATCH').then(data => {
+        return this.postData(URLS.userInfo, config, 'PATCH').then((data) => {
             return UserParser.parseUser(data).config;
         });
     }
 
     static hasActiveBatch(kind) {
-        return this.fetchData(`${URLS.batch}${kind}`).then(data => {
+        return this.fetchData(`${URLS.batch}${kind}`).then((data) => {
             if (data.count > 0) {
                 const batchData = BatchParser.parseBatchData(data.results[0]);
                 return !batchData.isComplete();
@@ -45,10 +45,10 @@ export default class UserApi extends ApiBase {
     static getBatchProgress(kind, timelapse = 1000, callback) {
         return poll(
             `${URLS.batch}${kind}`,
-            data => {
+            (data) => {
                 if (data.count > 0) {
                     const batches = data.results;
-                    return batches.every(rawBatch => {
+                    return batches.every((rawBatch) => {
                         const batch = BatchParser.parseBatchData(rawBatch);
                         callback(batch);
                         return batch.isComplete();
@@ -64,10 +64,10 @@ export default class UserApi extends ApiBase {
     }
 
     static getAllBatches() {
-        return this.fetchData(`${URLS.batches}`).then(data => {
+        return this.fetchData(`${URLS.batches}`).then((data) => {
             const batches = data.results;
             if (batches.length > 0) {
-                return batches.map(batchData => BatchParser.parseBatchData(batchData));
+                return batches.map((batchData) => BatchParser.parseBatchData(batchData));
             } else {
                 return [];
             }
@@ -79,7 +79,7 @@ export default class UserApi extends ApiBase {
     }
 
     static getOnboardingProfile() {
-        return this.fetchData(URLS.onboardingProfile).then(data => {
+        return this.fetchData(URLS.onboardingProfile).then((data) => {
             return OnboardingParser.parseOnboardingProfile(data);
         });
     }

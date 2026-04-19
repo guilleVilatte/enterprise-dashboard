@@ -121,7 +121,7 @@ export default {
             }
         },
         missingSteps() {
-            return this.stepsDone.some(elem => elem === false);
+            return this.stepsDone.some((elem) => elem === false);
         },
         setAction(action) {
             this.alertAction = action.action;
@@ -131,7 +131,7 @@ export default {
             if (!this.currentAlert.id) {
                 this.$store.dispatch('alerting/setAlert', this.currentAlert).then(() => {
                     if (this.alertAction) {
-                        const actionAlert = this.alerts.filter(alert => alert.name === this.currentAlert.name && alert.customMetricId === this.currentAlert.customMetricId);
+                        const actionAlert = this.alerts.filter((alert) => alert.name === this.currentAlert.name && alert.customMetricId === this.currentAlert.customMetricId);
                         this.$store.dispatch('alerting/setEmailAction', { alertId: actionAlert[0].id, action: this.alertAction });
                     }
                     if (!finish) {

@@ -65,4 +65,4 @@ class UserOnboarding {
     }
 }
 
-export { User, UserConfig, UserClient, USER_PERMISSIONS, UserOnboarding };
+export { User, USER_PERMISSIONS, UserClient, UserConfig, UserOnboarding };

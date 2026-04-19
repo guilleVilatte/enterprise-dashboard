@@ -46,7 +46,7 @@ export default {
             chart: null,
             /** Avoid Apex destroy/render racing Vue's patch (null `component` → emitsOptions crash). */
             alive: true,
-            _remountTimer: null
+            remountTimer: null
         };
     },
     watch: {
@@ -81,9 +81,9 @@ export default {
     },
     beforeUnmount() {
         this.alive = false;
-        if (this._remountTimer != null) {
-            clearTimeout(this._remountTimer);
-            this._remountTimer = null;
+        if (this.remountTimer != null) {
+            clearTimeout(this.remountTimer);
+            this.remountTimer = null;
         }
         this.destroyChart();
     },
@@ -126,7 +126,7 @@ export default {
                             /* ignore */
                         }
                     })
-                    .catch(err => console.error('[ApexChartCompat] render rejected', err, config));
+                    .catch((err) => console.error('[ApexChartCompat] render rejected', err, config));
             } catch (err) {
                 console.error('[ApexChartCompat] render failed', err, config);
             }
@@ -148,7 +148,7 @@ export default {
                             /* ignore */
                         }
                     })
-                    .catch(err => {
+                    .catch((err) => {
                         console.error('[ApexChartCompat] updateOptions failed, remounting', err, config);
                         this.destroyChart();
                         this.$nextTick(() => {
@@ -164,9 +164,9 @@ export default {
         },
         queueRemount() {
             if (!this.alive) return;
-            if (this._remountTimer != null) clearTimeout(this._remountTimer);
-            this._remountTimer = setTimeout(() => {
-                this._remountTimer = null;
+            if (this.remountTimer != null) clearTimeout(this.remountTimer);
+            this.remountTimer = setTimeout(() => {
+                this.remountTimer = null;
                 if (this.alive) this.mountChart();
             }, 48);
         }

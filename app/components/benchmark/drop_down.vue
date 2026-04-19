@@ -78,12 +78,12 @@ export default {
         }
     },
     created() {
-        this.members = this.getAllTeamMembers?.map(member => ({ 'email': member.email, 'selected': true }));
+        this.members = this.getAllTeamMembers?.map((member) => ({ 'email': member.email, 'selected': true }));
         this.selectedMembers = this.selected(this.members);
     },
     methods: {
         selected(arr) {
-            const selected = arr?.filter(m => m.selected)?.map(m => m.email);
+            const selected = arr?.filter((m) => m.selected)?.map((m) => m.email);
             this.$emit('team-change', selected);
             this.membersLength = selected.length;
             return selected;

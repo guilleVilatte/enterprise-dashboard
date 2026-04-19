@@ -93,10 +93,10 @@
 <script>
 import { mapGetters, mapState } from 'vuex';
 
-import logoIconWhiteSvg from '../../../resources/static/images/logo_icon_white.svg';
-import logoIconSvg from '../../../resources/static/images/logo_icon.svg';
-import logoWhiteSvg from '../../../resources/static/images/logo_white.svg';
 import logoSvg from '../../../resources/static/images/logo.svg';
+import logoIconSvg from '../../../resources/static/images/logo_icon.svg';
+import logoIconWhiteSvg from '../../../resources/static/images/logo_icon_white.svg';
+import logoWhiteSvg from '../../../resources/static/images/logo_white.svg';
 import ProductPill from './product_pill.vue';
 
 const LOGO = {
@@ -107,7 +107,7 @@ const LOGO = {
 };
 
 export default {
-    name: 'Header',
+    name: 'EmHeader',
     components: { ProductPill },
     props: {
         batchLoad: {

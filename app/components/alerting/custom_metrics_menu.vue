@@ -73,13 +73,13 @@ export default {
             return this.customMetrics.slice(0).sort((a, b) => a.modified - b.modified);
         },
         isSomeDropdownOpen() {
-            return this.isDropdownOpenList.some(e => e);
+            return this.isDropdownOpenList.some((e) => e);
         }
     },
     watch: {
         customMetrics: {
             handler() {
-                this.customMetrics.forEach(customMetric => {
+                this.customMetrics.forEach((customMetric) => {
                     this.$set(this.alertCount, customMetric.id, customMetric.getAlerts(this.alerts).length);
                     // eslint-disable-next-line dot-notation
                     const metricUserCount = customMetric.queryParams['user_ids']?.split(',').length;
@@ -108,7 +108,7 @@ export default {
         },
         getAdvancedFiltersLength(customMetric) {
             let count = 0;
-            Object.keys(customMetric.queryParams).forEach(key => {
+            Object.keys(customMetric.queryParams).forEach((key) => {
                 if (!key.includes('timestamp') && !key.includes('user_ids')) count += 1;
             });
             return count;
@@ -135,7 +135,9 @@ $sb-200: #abd0fd;
     width: 30% !important;
     &.metric-option-hover:hover {
         background-color: white !important;
-        box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.02), 0px 1px 2px rgba(0, 0, 0, 0.06) !important;
+        box-shadow:
+            0px 1px 2px rgba(0, 0, 0, 0.02),
+            0px 1px 2px rgba(0, 0, 0, 0.06) !important;
     }
 }
 .inter {

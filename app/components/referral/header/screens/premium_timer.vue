@@ -75,7 +75,7 @@ export default {
             --this.ownTimer;
         }, 1000);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.ownTimer !== 0) this.$store.commit('referral/resetTimer');
     }
 };

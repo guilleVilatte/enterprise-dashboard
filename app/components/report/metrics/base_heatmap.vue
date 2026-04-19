@@ -66,9 +66,7 @@ export default {
             return days[metric.weekday];
         },
         formatHour(metric) {
-            return dayjs()
-                .hour(metric.hour)
-                .format('h A');
+            return dayjs().hour(metric.hour).format('h A');
         }
     }
 };

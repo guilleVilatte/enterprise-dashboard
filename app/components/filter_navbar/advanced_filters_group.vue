@@ -65,7 +65,7 @@ export default {
     computed: {
         ...mapState('user', ['user']),
         uniqueKeys() {
-            return this.clonedFilters.map(f => (f === null ? 'null' : f.getHash()));
+            return this.clonedFilters.map((f) => (f === null ? 'null' : f.getHash()));
         },
         filterValidity() {
             return this.clonedFilters.map((e, i) => {
@@ -87,14 +87,14 @@ export default {
         }
     },
     beforeMount() {
-        this.clonedFilters = FilterUtils.splitAdvancedFilters(this.filters.filter(f => f !== null)).map(f => f.clone());
+        this.clonedFilters = FilterUtils.splitAdvancedFilters(this.filters.filter((f) => f !== null)).map((f) => f.clone());
     },
     methods: {
         updateDuplicated(keys) {
-            this.duplicatedFilters = keys.map(k => keys.filter(k2 => k2 === k).length > 1);
+            this.duplicatedFilters = keys.map((k) => keys.filter((k2) => k2 === k).length > 1);
         },
         updateFilter(index, filter) {
-            const allKeys = this.clonedFilters.map(f => (f === null ? 'null' : f.getHash()));
+            const allKeys = this.clonedFilters.map((f) => (f === null ? 'null' : f.getHash()));
             const newKey = filter === null ? 'null' : filter.getHash();
             const duplicated = allKeys.includes(newKey);
             if (!duplicated) {

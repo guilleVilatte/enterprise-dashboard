@@ -19,7 +19,7 @@ export default class AppBus {
     emit(eventName, ...args) {
         const list = this._listeners[eventName];
         if (!list) return;
-        list.slice().forEach(cb => {
+        list.slice().forEach((cb) => {
             try {
                 cb(...args);
             } catch (e) {

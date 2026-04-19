@@ -54,13 +54,15 @@ export default {
             };
         },
         acceptedInvitations() {
-            return this.invitations[INVITATION_STATUS.ACCEPTED].map(i => ({ email: i, consumed: false })).concat(this.invitations[INVITATION_STATUS.CONSUMED].map(i => ({ email: i, consumed: true })));
+            return this.invitations[INVITATION_STATUS.ACCEPTED]
+                .map((i) => ({ email: i, consumed: false }))
+                .concat(this.invitations[INVITATION_STATUS.CONSUMED].map((i) => ({ email: i, consumed: true })));
         },
         pendingInvitations() {
-            return this.invitations[INVITATION_STATUS.PENDING].map(i => ({ email: i, consumed: false }));
+            return this.invitations[INVITATION_STATUS.PENDING].map((i) => ({ email: i, consumed: false }));
         },
         acceptedPurchases() {
-            return this.purchases[PURCHASES_STATUS.AVAILABLE].map(i => ({ email: i, consumed: false })).concat(this.purchases[PURCHASES_STATUS.CONSUMED].map(i => ({ email: i, consumed: true })));
+            return this.purchases[PURCHASES_STATUS.AVAILABLE].map((i) => ({ email: i, consumed: false })).concat(this.purchases[PURCHASES_STATUS.CONSUMED].map((i) => ({ email: i, consumed: true })));
         }
     },
     methods: {

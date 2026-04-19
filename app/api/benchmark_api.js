@@ -13,7 +13,7 @@ export default class BenchmarkApi extends ApiBase {
         } else {
             categories = [CATEGORY_ENPOINTS[0]];
         }
-        categories.forEach(cat => {
+        categories.forEach((cat) => {
             const catUrl = URL + cat + monthFilter;
             const metricPromise = this._fetchBenchmark(catUrl);
             p.push(metricPromise);
@@ -22,7 +22,7 @@ export default class BenchmarkApi extends ApiBase {
     }
 
     static _fetchBenchmark(catUrl) {
-        return this.fetchData(catUrl).then(data => {
+        return this.fetchData(catUrl).then((data) => {
             return BenchmarkParser.parseBenchmark(data);
         });
     }

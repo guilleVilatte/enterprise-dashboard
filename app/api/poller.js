@@ -33,7 +33,7 @@ class Poll {
     _poll() {
         if (this.cancelled) return Promise.reject('Poll cancelled');
         return this._fetchAndCheck().catch(() => {
-            return new Promise(resolve => {
+            return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve(this._poll());
                 }, this.timelapse);
@@ -42,7 +42,7 @@ class Poll {
     }
 
     _fetchAndCheck() {
-        return ApiBase.fetchData(this.path).then(data => {
+        return ApiBase.fetchData(this.path).then((data) => {
             if (this.customCheck && !this.customCheck(data)) return Promise.reject();
             else return Promise.resolve(this.postprocess(data));
         });

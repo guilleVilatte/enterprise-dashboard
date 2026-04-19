@@ -82,7 +82,7 @@ export default {
         if (this.showPopup) {
             this.$bus.emit(this.$bus.events.showModal, modalsEnum.customMetric, { onlyComponent: true });
         }
-        window.onpopstate = event => {
+        window.onpopstate = (event) => {
             if (event.state) this.$emit('back');
         };
         this.$emit('set-previous', 'customMetricsMenu');

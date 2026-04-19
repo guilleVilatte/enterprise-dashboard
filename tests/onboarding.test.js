@@ -3,7 +3,7 @@ const Wendigo = require('wendigo');
 const apiEndpoints = require('./dummy_server/api_endpoints');
 const configUrls = require('./config.json').urls;
 
-describe('Onboarding', function() {
+describe('Onboarding', function () {
     this.timeout(20000);
     /**
      * @type {Wendigo.Browser}

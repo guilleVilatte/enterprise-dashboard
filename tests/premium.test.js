@@ -4,7 +4,7 @@ const apiEndpoints = require('./dummy_server/api_endpoints');
 const configUrls = require('./config.json').urls;
 const testUtils = require('./dummy_server/utils');
 
-describe('Premium Tier', function() {
+describe('Premium Tier', function () {
     this.timeout(10000);
     /**
      * @type {Wendigo.Browser}

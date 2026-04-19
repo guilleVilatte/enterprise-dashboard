@@ -51,7 +51,11 @@
                         <div v-else>
                             <input
                                 v-model="triggerValue"
-                                onkeydown="if(event.key==='.'||event.key==='-'){event.preventDefault();}"
+                                onkeydown="
+                                    if (event.key === '.' || event.key === '-') {
+                                        event.preventDefault();
+                                    }
+                                "
                                 class="px-3 py-2 border input text-gray-700 placeholder-gray-600 is-size-7 trigger-value"
                                 name="triggerValue"
                                 placeholder="Value"
@@ -127,7 +131,7 @@ export default {
         },
         metricWindowOptions() {
             if (this.isART) {
-                return PERIOD_OPTIONS.filter(o => o.text !== 'Day');
+                return PERIOD_OPTIONS.filter((o) => o.text !== 'Day');
             } else return PERIOD_OPTIONS;
         },
         notifyMeWhenString() {
@@ -160,7 +164,7 @@ export default {
     beforeMount() {
         this.$bus.on(this.$bus.events.setAlertWindow, this.setPeriod);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.setAlertWindow, this.setPeriod);
     },
     mounted() {
@@ -179,7 +183,7 @@ export default {
         if (this.currentAlert.windowInSeconds) this.windowInSeconds = this.currentAlert.windowInSeconds;
         if (this.isART) {
             if (!this.windowInSeconds || this.getWindow(this.windowInSeconds) === 'day') {
-                this.windowInSeconds = PERIOD_OPTIONS.find(o => o.text === 'Week').value;
+                this.windowInSeconds = PERIOD_OPTIONS.find((o) => o.text === 'Week').value;
                 this.$bus.emit(this.$bus.events.setAlertWindow, { window: this.windowInSeconds });
             }
         }
@@ -193,10 +197,10 @@ export default {
             else this.$emit('set-rule', { value: this.triggerValue, operator: this.triggerOperator, window: this.windowInSeconds });
         },
         getTriggerOperator(option) {
-            return TRIGGER_OPERATORS.filter(trigger => trigger.value === option)[0].text.toLowerCase();
+            return TRIGGER_OPERATORS.filter((trigger) => trigger.value === option)[0].text.toLowerCase();
         },
         getWindow(option) {
-            return PERIOD_OPTIONS.filter(window => window.value === option)[0].text.toLowerCase();
+            return PERIOD_OPTIONS.filter((window) => window.value === option)[0].text.toLowerCase();
         },
         isRuleStepCompleted() {
             return !this.triggerValue || !this.windowInSeconds || !this.triggerOperator;
@@ -206,7 +210,7 @@ export default {
             this.formatTimeInputs();
         },
         setPeriod({ window }) {
-            const isWindowAvailable = this.metricWindowOptions.find(o => o.value === window);
+            const isWindowAvailable = this.metricWindowOptions.find((o) => o.value === window);
             if (isWindowAvailable) {
                 this.windowInSeconds = window;
             } else {

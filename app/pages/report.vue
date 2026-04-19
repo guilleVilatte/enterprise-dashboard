@@ -138,7 +138,7 @@ export default {
         TrialsTopBar
     },
     beforeRouteEnter(to, from, next) {
-        next(vm => {
+        next((vm) => {
             setMonthlyDefault(vm);
             setWeeklyDefault(vm);
             setCustomDefault(vm);
@@ -182,7 +182,9 @@ export default {
         top: #{$navbar-height + 8rem};
         left: 110px;
         z-index: 1;
-        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1), 0px 2px 4px rgba(0, 0, 0, 0.06);
+        box-shadow:
+            0px 4px 6px rgba(0, 0, 0, 0.1),
+            0px 2px 4px rgba(0, 0, 0, 0.06);
 
         width: 400px;
     }

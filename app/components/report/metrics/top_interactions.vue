@@ -142,9 +142,7 @@ export default {
         },
         getIntervalFromHour(val) {
             if (val === '' || val === null) return '-';
-            return dayjs()
-                .set('hour', val)
-                .format('h A');
+            return dayjs().set('hour', val).format('h A');
         }
     },
     mixins: [ReportMetricMixin],
@@ -163,7 +161,7 @@ export default {
         },
         tableHeaders() {
             if (!this.showBestContactTime) {
-                return TABLE_HEADERS.filter(h => h.slug !== 'contactTime');
+                return TABLE_HEADERS.filter((h) => h.slug !== 'contactTime');
             }
             return TABLE_HEADERS;
         },
@@ -180,7 +178,7 @@ export default {
         interactionsData() {
             const field = this.sortBy;
             const data = this.topInteractions
-                .filter(item => {
+                .filter((item) => {
                     return item.email.indexOf(this.emailFilter) !== -1;
                 })
                 .sort((a, b) => {
@@ -198,7 +196,7 @@ export default {
             return data;
         },
         maxValue() {
-            return Math.max(...this.interactionsData.map(elem => elem.messages));
+            return Math.max(...this.interactionsData.map((elem) => elem.messages));
         }
     },
     mounted() {

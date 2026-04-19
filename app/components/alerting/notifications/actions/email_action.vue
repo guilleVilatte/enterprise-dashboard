@@ -84,17 +84,17 @@ export default {
             return this.recipients.split(EMAIL_SEPARATOR);
         },
         cleanEmailsList() {
-            return this.recipients.split(EMAIL_SEPARATOR).filter(e => e.trim() !== '');
+            return this.recipients.split(EMAIL_SEPARATOR).filter((e) => e.trim() !== '');
         },
         showFixEmailMessage() {
             if (this.needsCheck) {
-                const hasPreviousEmailsError = this.emailsList.some(email => !email.includes('@') || !email.includes('.'));
+                const hasPreviousEmailsError = this.emailsList.some((email) => !email.includes('@') || !email.includes('.'));
                 if (hasPreviousEmailsError || !this.isEmailsInputFocused) return this.hasEmailsError;
                 return false;
             } else return false;
         },
         hasEmailsError() {
-            return this.cleanEmailsList.some(email => !email.includes('@') || !email.includes('.'));
+            return this.cleanEmailsList.some((email) => !email.includes('@') || !email.includes('.'));
         }
     },
     watch: {
@@ -110,7 +110,7 @@ export default {
         if (this.alertExists) {
             this.$store
                 .dispatch('alerting/getEmailAction', this.alert.id)
-                .then(action => {
+                .then((action) => {
                     this.actionData = action;
                     if (this.actionData) {
                         if (this.actionData.emails) this.recipients = this.actionData.emails.join(',');

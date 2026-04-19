@@ -120,7 +120,7 @@ export default {
         }, 300);
         window.addEventListener('scroll', this.handleScroll);
     },
-    destroyed() {
+    unmounted() {
         window.removeEventListener('scroll', this.handleScroll);
     },
     methods: {
@@ -204,7 +204,9 @@ $gray-900: #1d1e20;
     background: none !important;
     border: solid 1px $gray-900 !important;
     &:hover {
-        box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1), 0px 1px 4px rgba(0, 0, 0, 0.2);
+        box-shadow:
+            0px 1px 2px rgba(0, 0, 0, 0.1),
+            0px 1px 4px rgba(0, 0, 0, 0.2);
     }
 }
 

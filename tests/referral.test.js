@@ -4,7 +4,7 @@ const apiEndpoints = require('./dummy_server/api_endpoints');
 const configUrls = require('./config.json').urls;
 const waffleWithoutYearly2020 = require('./dummy_server/utils').waffleWithoutYearly2020;
 
-describe('Referral Program', function() {
+describe('Referral Program', function () {
     this.timeout(10000);
     /**
      * @type {Wendigo.Browser}

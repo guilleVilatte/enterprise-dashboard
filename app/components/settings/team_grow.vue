@@ -31,7 +31,7 @@ export default {
     name: 'TeamGrow',
     mixins: [addMembersMixin],
     beforeRouteEnter(to, from, next) {
-        next(vm => {
+        next((vm) => {
             settingsHelper.canNavigateToTeamManagement(vm, next);
         });
     },

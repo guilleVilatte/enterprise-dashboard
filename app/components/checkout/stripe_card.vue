@@ -125,7 +125,7 @@ export default {
                     classes
                 });
                 this.paymentData[field].element.mount(this.$refs[this.paymentData[field].name]);
-                this.paymentData[field].element.on('change', data => {
+                this.paymentData[field].element.on('change', (data) => {
                     this.hasGenericError = false;
                     if (data.error) {
                         this.$set(this.paymentData[field], 'error', data.error.message);

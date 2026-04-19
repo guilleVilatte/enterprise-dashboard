@@ -6,5 +6,6 @@
     "quoteProps": "preserve",
     "vueIndentScriptAndStyle": false,
     "bracketSpacing": true,
-    "trailingComma": "none"
+    "trailingComma": "none",
+    "endOfLine": "auto"
 }

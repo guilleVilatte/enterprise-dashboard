@@ -16,16 +16,16 @@ export default {
         batches: []
     },
     getters: {
-        onboardingBatch: state => {
+        onboardingBatch: (state) => {
             return filterBatch(state.batches, [BATCH_KINDS.onboarding]);
         },
-        premiumBatch: state => {
+        premiumBatch: (state) => {
             return filterBatch(state.batches, [BATCH_KINDS.premium, BATCH_KINDS.premiumTeam]);
         },
-        restoreBatch: state => {
+        restoreBatch: (state) => {
             return filterBatch(state.batches, [BATCH_KINDS.restore]);
         },
-        yearly2022Batch: state => {
+        yearly2022Batch: (state) => {
             return filterBatch(state.batches, [BATCH_KINDS.yearly2022]);
         }
     },
@@ -44,12 +44,12 @@ export default {
     },
     actions: {
         fetchBatches(context) {
-            return UserApi.getAllBatches().then(batches => {
+            return UserApi.getAllBatches().then((batches) => {
                 context.commit('setBatches', batches);
             });
         },
         pollBatchProgress(context, { kind, timelapse }) {
-            return UserApi.getBatchProgress(kind, timelapse, data => {
+            return UserApi.getBatchProgress(kind, timelapse, (data) => {
                 context.commit('updateBatch', data);
             });
         }

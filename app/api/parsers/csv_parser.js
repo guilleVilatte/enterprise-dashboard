@@ -7,7 +7,7 @@ export default {
             return ['Full Name', 'Email', 'Sent', 'Received', 'Response Rate', 'Avg Response'];
         },
         getCsvData(metric) {
-            return metric.status === STATUS.LOADED ? metric.value.map(m => [m.fullName, m.email, m.sent, m.received, m.responseRate, m.avgResponse]) : null;
+            return metric.status === STATUS.LOADED ? metric.value.map((m) => [m.fullName, m.email, m.sent, m.received, m.responseRate, m.avgResponse]) : null;
         },
         get notLoaded() {
             return [new Array(6).fill('')];

@@ -57,10 +57,7 @@ export default {
         ...mapState('user', ['user']),
         getWeekStart() {
             if (this.dataSpan.timestampFrom > this.dataSpan.timestampFrom.clone().startOf('week')) {
-                return this.dataSpan.timestampFrom
-                    .clone()
-                    .add(1, 'week')
-                    .startOf('week');
+                return this.dataSpan.timestampFrom.clone().add(1, 'week').startOf('week');
             } else {
                 return this.dataSpan.timestampFrom.clone();
             }
@@ -70,66 +67,36 @@ export default {
             return lastPeriod.endOf('week');
         },
         isLastWeek() {
-            const startOfLastWeek = dayjs
-                .utc()
-                .subtract(1, 'week')
-                .startOf('week');
+            const startOfLastWeek = dayjs.utc().subtract(1, 'week').startOf('week');
             const endOfLastWeek = startOfLastWeek.clone().endOf('week');
 
-            return (
-                dayjs.utc(this.currentSpan.from).isSame(startOfLastWeek, 'day') &&
-                dayjs
-                    .utc(this.currentSpan.from)
-                    .endOf('week')
-                    .isSame(endOfLastWeek, 'day')
-            );
+            return dayjs.utc(this.currentSpan.from).isSame(startOfLastWeek, 'day') && dayjs.utc(this.currentSpan.from).endOf('week').isSame(endOfLastWeek, 'day');
         }
     },
     mounted() {
         this.$nextTick(() => {
             this.currentSpan = {
-                from: dayjs
-                    .unix(this.$store.getters['filter/currentPageFilters'].dateFilter.timestampFrom)
-                    .utc()
-                    .toDate(),
-                to: dayjs
-                    .unix(this.$store.getters['filter/currentPageFilters'].dateFilter.timestampTo)
-                    .utc()
-                    .toDate()
+                from: dayjs.unix(this.$store.getters['filter/currentPageFilters'].dateFilter.timestampFrom).utc().toDate(),
+                to: dayjs.unix(this.$store.getters['filter/currentPageFilters'].dateFilter.timestampTo).utc().toDate()
             };
         });
     },
     methods: {
         disableDate(d) {
-            const minDate = this.dataSpan.timestampFrom
-                .clone()
-                .add(1, 'week')
-                .startOf('week');
-            const maxDate = this.dataSpan.timestampTo
-                .clone()
-                .subtract(1, 'week')
-                .endOf('week');
+            const minDate = this.dataSpan.timestampFrom.clone().add(1, 'week').startOf('week');
+            const maxDate = this.dataSpan.timestampTo.clone().subtract(1, 'week').endOf('week');
             return dayjs.utc(d).isBefore(minDate) || dayjs.utc(d).isAfter(maxDate);
         },
         dateSelected(d) {
-            this.currentSpan.from = dayjs
-                .utc(d)
-                .startOf('week')
-                .toDate();
-            this.currentSpan.to = dayjs
-                .utc(d)
-                .endOf('week')
-                .toDate();
+            this.currentSpan.from = dayjs.utc(d).startOf('week').toDate();
+            this.currentSpan.to = dayjs.utc(d).endOf('week').toDate();
             this.emitToParent(this.currentSpan);
         },
         selectPastWeek() {
             this.$refs.calendar.clearDate();
 
             // IMPROVE: not doing any check that we have data in the following span
-            const startOfLastWeek = dayjs
-                .utc()
-                .subtract(1, 'week')
-                .startOf('week');
+            const startOfLastWeek = dayjs.utc().subtract(1, 'week').startOf('week');
             const endOfLastWeek = startOfLastWeek.clone().endOf('week');
 
             this.currentSpan = {

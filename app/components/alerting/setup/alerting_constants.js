@@ -22,4 +22,4 @@ const PERIOD_OPTIONS = [
     { value: 30 * 24 * 3600, text: 'Month' }
 ];
 
-export { EDIT_ACTIONS, TRIGGER_OPERATORS, PERIOD_OPTIONS };
+export { EDIT_ACTIONS, PERIOD_OPTIONS, TRIGGER_OPERATORS };

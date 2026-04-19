@@ -48,7 +48,7 @@ export default {
             return this.dates.length > 2;
         },
         dates() {
-            return Object.keys(this.componentMetrics[this.currentMetric.name].value).map(d => Number.parseInt(d));
+            return Object.keys(this.componentMetrics[this.currentMetric.name].value).map((d) => Number.parseInt(d));
         },
         chartOptions() {
             return utils.deepMergeObjects(LINE_CHART_OPTIONS, {
@@ -98,7 +98,7 @@ export default {
                 yaxis: {
                     labels: {
                         offsetX: -15,
-                        formatter: val => {
+                        formatter: (val) => {
                             const fDate = dateHelpers.parseTime(val);
                             return `${fDate.hours.toString().padStart(2, '0')}:${fDate.minutes.toString().padStart(2, '0')}:${fDate.seconds.toString().padStart(2, '0')}`;
                         }

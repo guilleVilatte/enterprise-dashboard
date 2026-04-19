@@ -24,8 +24,7 @@ module.exports = {
                     'server_transaction_id': 'c38e0ea3-0a89-4734-ae43-4e60ab723051',
                     'acs_transaction_id': '9de6f8e3-0b4d-406c-b5c7-6ab08a635a84',
                     'acs_url': 'https://testmode-acs.stripe.com/3d_secure_2_test/acct_1BdG5WGvaNOCXIpX/threeds2_1Gud53GvaNOCXIpX1za47JxD/challenge',
-                    'creq':
-                        'eyJ0aHJlZURTU2VydmVyVHJhbnNJRCI6ImMzOGUwZWEzLTBhODktNDczNC1hZTQzLTRlNjBhYjcyMzA1MSIsImFjc1RyYW5zSUQiOiI5ZGU2ZjhlMy0wYjRkLTQwNmMtYjVjNy02YWIwOGE2MzVhODQiLCJjaGFsbGVuZ2VXaW5kb3dTaXplIjoiMDUiLCJtZXNzYWdlVHlwZSI6IkNSZXEiLCJtZXNzYWdlVmVyc2lvbiI6IjIuMS4wIn0=',
+                    'creq': 'eyJ0aHJlZURTU2VydmVyVHJhbnNJRCI6ImMzOGUwZWEzLTBhODktNDczNC1hZTQzLTRlNjBhYjcyMzA1MSIsImFjc1RyYW5zSUQiOiI5ZGU2ZjhlMy0wYjRkLTQwNmMtYjVjNy02YWIwOGE2MzVhODQiLCJjaGFsbGVuZ2VXaW5kb3dTaXplIjoiMDUiLCJtZXNzYWdlVHlwZSI6IkNSZXEiLCJtZXNzYWdlVmVyc2lvbiI6IjIuMS4wIn0=',
                     'three_ds_optimizations': 'k'
                 }
             }
@@ -40,8 +39,7 @@ module.exports = {
                     'server_transaction_id': 'c38e0ea3-0a89-4734-ae43-4e60ab723051',
                     'acs_transaction_id': '9de6f8e3-0b4d-406c-b5c7-6ab08a635a84',
                     'acs_url': 'https://testmode-acs.stripe.com/3d_secure_2_test/acct_1BdG5WGvaNOCXIpX/threeds2_1Gud53GvaNOCXIpX1za47JxD/challenge',
-                    'creq':
-                        'eyJ0aHJlZURTU2VydmVyVHJhbnNJRCI6ImMzOGUwZWEzLTBhODktNDczNC1hZTQzLTRlNjBhYjcyMzA1MSIsImFjc1RyYW5zSUQiOiI5ZGU2ZjhlMy0wYjRkLTQwNmMtYjVjNy02YWIwOGE2MzVhODQiLCJjaGFsbGVuZ2VXaW5kb3dTaXplIjoiMDUiLCJtZXNzYWdlVHlwZSI6IkNSZXEiLCJtZXNzYWdlVmVyc2lvbiI6IjIuMS4wIn0=',
+                    'creq': 'eyJ0aHJlZURTU2VydmVyVHJhbnNJRCI6ImMzOGUwZWEzLTBhODktNDczNC1hZTQzLTRlNjBhYjcyMzA1MSIsImFjc1RyYW5zSUQiOiI5ZGU2ZjhlMy0wYjRkLTQwNmMtYjVjNy02YWIwOGE2MzVhODQiLCJjaGFsbGVuZ2VXaW5kb3dTaXplIjoiMDUiLCJtZXNzYWdlVHlwZSI6IkNSZXEiLCJtZXNzYWdlVmVyc2lvbiI6IjIuMS4wIn0=',
                     'three_ds_optimizations': 'k'
                 }
             }
@@ -77,8 +75,7 @@ module.exports = {
             'transStatus': 'C'
         },
         'created': 1592395553,
-        'creq':
-            'eyJ0aHJlZURTU2VydmVyVHJhbnNJRCI6IjJkNDA3ZmJlLWI2NTYtNGMxMC1hYjM0LTk5NzRmNDY5MzJkZCIsImFjc1RyYW5zSUQiOiI1OGEyZjUzOC04Y2EyLTRmMTQtOTdmZS0yZjkyYWU1Njk5YWQiLCJjaGFsbGVuZ2VXaW5kb3dTaXplIjoiMDUiLCJtZXNzYWdlVHlwZSI6IkNSZXEiLCJtZXNzYWdlVmVyc2lvbiI6IjIuMS4wIn0=',
+        'creq': 'eyJ0aHJlZURTU2VydmVyVHJhbnNJRCI6IjJkNDA3ZmJlLWI2NTYtNGMxMC1hYjM0LTk5NzRmNDY5MzJkZCIsImFjc1RyYW5zSUQiOiI1OGEyZjUzOC04Y2EyLTRmMTQtOTdmZS0yZjkyYWU1Njk5YWQiLCJjaGFsbGVuZ2VXaW5kb3dTaXplIjoiMDUiLCJtZXNzYWdlVHlwZSI6IkNSZXEiLCJtZXNzYWdlVmVyc2lvbiI6IjIuMS4wIn0=',
         'error': null,
         'fallback_redirect_url': null,
         'livemode': false,

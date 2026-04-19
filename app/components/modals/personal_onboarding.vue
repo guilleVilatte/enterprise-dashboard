@@ -7,12 +7,8 @@
         <personal-step class="py-5 border-bottom" :current-values="personalInfo" @select-personal="saveChange"></personal-step>
         <div class="px-6 pt-5">
             <div class="text-right">
-                <button class="button is-medium is-outlined font-bold text-gray-900 hover:text-blue-600" @click="$emit('close')">
-                    Update Benchmarks Later
-                </button>
-                <button class="button is-medium is-primary font-bold" :disabled="saveDisabled" @click="saveInfo">
-                    Save
-                </button>
+                <button class="button is-medium is-outlined font-bold text-gray-900 hover:text-blue-600" @click="$emit('close')">Update Benchmarks Later</button>
+                <button class="button is-medium is-primary font-bold" :disabled="saveDisabled" @click="saveInfo">Save</button>
             </div>
         </div>
     </div>

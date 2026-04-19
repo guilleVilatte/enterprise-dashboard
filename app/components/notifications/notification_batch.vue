@@ -17,8 +17,8 @@ import { mapGetters, mapState } from 'vuex';
 
 import { BATCH_KINDS, BATCH_STATUS } from '../../models/batch';
 import dateHelpers from '../../utils/date_helpers';
-import { NotificationData } from './notification_data';
 import Notification from './notification.vue';
+import { NotificationData } from './notification_data';
 
 export default {
     name: 'NotificationBatch',

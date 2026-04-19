@@ -34,4 +34,4 @@ const USER_PERMISSIONS = {
     canHavePremiumMetrics: 'can_have_premium_metrics'
 };
 
-export { PERIOD_SPAN_KINDS, PAGE_PATHS, USER_PERMISSIONS };
+export { PAGE_PATHS, PERIOD_SPAN_KINDS, USER_PERMISSIONS };

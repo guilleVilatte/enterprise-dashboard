@@ -10,7 +10,7 @@ export class NotificationData {
         this.hasClose = hasClose ?? true;
         this.isHtml = isHtml;
         this.currentBarProgress = null;
-        if (events) events({ barUpdater: progress => (this.currentBarProgress = progress) });
+        if (events) events({ barUpdater: (progress) => (this.currentBarProgress = progress) });
         this.barCssClass = barCssClass;
         this.timeLapse = timeLapse;
         this.key = new Date().getTime();

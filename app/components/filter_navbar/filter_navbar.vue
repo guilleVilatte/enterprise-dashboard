@@ -57,19 +57,10 @@ export default {
             if (dateFilter) {
                 const periodKind = this.$route.params.section;
                 if (periodKind === PERIOD_SPAN_KINDS.monthly) {
-                    return dayjs
-                        .unix(dateFilter.timestampFrom)
-                        .utc()
-                        .format('MMMM YYYY');
+                    return dayjs.unix(dateFilter.timestampFrom).utc().format('MMMM YYYY');
                 } else {
-                    const periodFrom = dayjs
-                        .unix(dateFilter.timestampFrom)
-                        .utc()
-                        .format('MMM D, YYYY');
-                    const periodTo = dayjs
-                        .unix(dateFilter.timestampTo)
-                        .utc()
-                        .format('MMM D, YYYY');
+                    const periodFrom = dayjs.unix(dateFilter.timestampFrom).utc().format('MMM D, YYYY');
+                    const periodTo = dayjs.unix(dateFilter.timestampTo).utc().format('MMM D, YYYY');
                     return `${periodFrom} - ${periodTo}`;
                 }
             } else {
@@ -87,7 +78,7 @@ export default {
                 if (usersFilter.value.length === usersList.length) {
                     return 'All users';
                 } else if (usersFilter.value.length === 1) {
-                    const userFilter = usersList.find(u => u.googleUserId === usersFilter.value[0]);
+                    const userFilter = usersList.find((u) => u.googleUserId === usersFilter.value[0]);
                     return userFilter.email;
                 } else {
                     return `${usersFilter.value.length} users`;

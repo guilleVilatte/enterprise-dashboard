@@ -14,9 +14,7 @@
         </p>
         <div class="is-flex modal-action-buttons">
             <button class="button is-primary" :disabled="requestLoading" @click="closeModal()">Keep invitation</button>
-            <button class="button is-primary is-outlined" :class="{ 'is-loading': requestLoading }" :disabled="requestLoading" @click="cancelInvitation(teamInvitation.id)">
-                Remove
-            </button>
+            <button class="button is-primary is-outlined" :class="{ 'is-loading': requestLoading }" :disabled="requestLoading" @click="cancelInvitation(teamInvitation.id)">Remove</button>
         </div>
     </div>
 </template>

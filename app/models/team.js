@@ -16,11 +16,11 @@ class Team {
     }
 
     deleteMember(id) {
-        this.members = this.members.filter(m => m.id !== id);
+        this.members = this.members.filter((m) => m.id !== id);
     }
 
     deleteInvitation(id) {
-        this.invitations = this.invitations.filter(m => m.id !== id);
+        this.invitations = this.invitations.filter((m) => m.id !== id);
     }
 
     setInvitations(invitations) {
@@ -28,7 +28,7 @@ class Team {
     }
 
     updateInvitation(invitationId, status) {
-        const invitationIndex = this.invitations.findIndex(i => i.id === invitationId);
+        const invitationIndex = this.invitations.findIndex((i) => i.id === invitationId);
         this.invitations[invitationIndex].status = status;
     }
 }
@@ -44,4 +44,4 @@ class TeamMember {
     }
 }
 
-export { TEAM_MEMBER_STATUS, Team, TeamMember };
+export { Team, TEAM_MEMBER_STATUS, TeamMember };

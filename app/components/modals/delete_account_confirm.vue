@@ -1,9 +1,7 @@
 <template>
     <div>
         <h2 class="title is-3 has-text-centered has-text-weight-normal mb-4">Delete Account?</h2>
-        <p>
-            There’ll be no going back -- we’ll permanently delete all your data and metrics. You won’t be able to access them again with Email Meter Free. Are you sure?
-        </p>
+        <p>There’ll be no going back -- we’ll permanently delete all your data and metrics. You won’t be able to access them again with Email Meter Free. Are you sure?</p>
         <div class="is-flex modal-action-buttons">
             <button class="button is-danger" :class="{ 'is-loading': requestLoading }" :disabled="requestLoading" @click="deleteAccount()">Yes, Delete Account</button>
             <button class="button is-primary is-outlined" @click="closeModal()">No, Cancel</button>

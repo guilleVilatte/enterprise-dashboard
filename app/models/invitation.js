@@ -22,4 +22,4 @@ class TeamInvitation extends Invitation {
     }
 }
 
-export { INVITATION_STATUS, Invitation, TeamInvitation };
+export { Invitation, INVITATION_STATUS, TeamInvitation };

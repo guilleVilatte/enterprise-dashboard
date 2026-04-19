@@ -49,7 +49,7 @@ export default class ApiBase {
             headers: allHeaders,
             credentials: 'include',
             mode: 'cors'
-        }).then(async res => {
+        }).then(async (res) => {
             if (!res.ok) {
                 throw await generateErrorData(allHeaders, res);
             }
@@ -69,7 +69,7 @@ export default class ApiBase {
             credentials: 'include',
             mode: 'cors',
             body: JSON.stringify(data)
-        }).then(async res => {
+        }).then(async (res) => {
             if (nullBodyStatusCodes.includes(res.status)) return null;
             if (!res.ok) {
                 throw await generateErrorData(headers, res, data);

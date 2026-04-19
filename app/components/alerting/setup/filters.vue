@@ -14,7 +14,7 @@
                     <div class="flex flex-col p-6">
                         <p class="is-size-7 has-text-grey-darker">Select the Advanced Filters you’d like to apply to this Custom Metric. You can apply as many as you’d like.</p>
                         <div class="mt-4 px-1 overflow-x-auto">
-                            <advanced-filters-group :check-permission="false" :filters="cleanFilters" @filterUpdate="onFilterUpdate"></advanced-filters-group>
+                            <advanced-filters-group :check-permission="false" :filters="cleanFilters" @filter-update="onFilterUpdate"></advanced-filters-group>
                         </div>
                     </div>
                     <hr class="m-0 md:m-1 has-background-gray-300" />
@@ -61,11 +61,11 @@ export default {
     },
     computed: {
         canContinue() {
-            return this.rawFilters.some(f => f?.isValid() ?? false);
+            return this.rawFilters.some((f) => f?.isValid() ?? false);
         }
     },
     mounted() {
-        window.onpopstate = event => {
+        window.onpopstate = (event) => {
             if (event.state) this.$emit('back');
         };
         this.$emit('set-previous', 'teamMembers');
@@ -79,7 +79,7 @@ export default {
     methods: {
         onFilterUpdate(filters) {
             this.rawFilters = filters;
-            this.cleanFilters = this.rawFilters.filter(f => f && f.value && f.value.length >= 1 && f.isValid());
+            this.cleanFilters = this.rawFilters.filter((f) => f && f.value && f.value.length >= 1 && f.isValid());
         },
         onSubmit() {
             this.$emit('filters', this.cleanFilters);

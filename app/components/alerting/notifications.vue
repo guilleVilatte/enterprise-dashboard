@@ -16,9 +16,7 @@
                 <p class="has-text-weight-bold is-size-7 flex-1 leading-loose mb-0">
                     Notifications
                     <metric-tooltip
-                        :description="
-                            'Keep informed of the most important aspects of your email behaviour by setting Notifications. Combine them with Advanced Filters and Custom Metrics for complete control of what you are alerted about.'
-                        "
+                        :description="'Keep informed of the most important aspects of your email behaviour by setting Notifications. Combine them with Advanced Filters and Custom Metrics for complete control of what you are alerted about.'"
                         :is-bottom="false"
                         :help-link="'https://help.emailmeter.com/en/article/custom-metrics-notifications-1kyuq0g'"
                         class="has-text-weight-normal leading-normal has-text-centered ml-2"
@@ -174,9 +172,9 @@ export default {
             delete duplicatedAlert.id;
             duplicatedAlert.name = getDuplicatedName(duplicatedAlert, this.alerts);
             this.$store.dispatch('alerting/setAlert', duplicatedAlert).then(() => {
-                this.$store.dispatch('alerting/getEmailAction', originalId).then(action => {
+                this.$store.dispatch('alerting/getEmailAction', originalId).then((action) => {
                     if (action) {
-                        const actionAlert = this.alerts.filter(alert => alert.name === duplicatedAlert.name && alert.customMetricId === duplicatedAlert.customMetricId);
+                        const actionAlert = this.alerts.filter((alert) => alert.name === duplicatedAlert.name && alert.customMetricId === duplicatedAlert.customMetricId);
                         delete action.id;
                         this.$store.dispatch('alerting/setEmailAction', { alertId: actionAlert[0].id, action: action });
                     }

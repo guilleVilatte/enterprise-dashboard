@@ -3,7 +3,7 @@ import { TeamInvitation } from '../../models/invitation';
 export default class InvitationParser {
     static parseTeamInvitations(data) {
         return data.results
-            .map(i => {
+            .map((i) => {
                 return new TeamInvitation(this._dataAdapter(i));
             })
             .reduce((acc, elem) => {

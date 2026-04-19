@@ -60,7 +60,7 @@ export default {
         couponPaymentPlan() {
             if (!this.appliedCoupon?.billingPlan) return null;
             const plan = this.planById(this.appliedCoupon.billingPlan);
-            const planName = Object.keys(STRIPE_PLANS).find(p => {
+            const planName = Object.keys(STRIPE_PLANS).find((p) => {
                 return STRIPE_PLANS[p].name === plan.name;
             });
             return STRIPE_PLANS[planName];
@@ -92,7 +92,7 @@ export default {
             if (!this.internalDiscountCode) return Promise.resolve();
 
             return BillingApi.getCoupon(this.internalDiscountCode)
-                .then(coupon => {
+                .then((coupon) => {
                     this.appliedCoupon = Object.assign({}, this.appliedCoupon, coupon);
                     if (this.appliedCoupon.billingPlan) {
                         this.setDefaultPlan();
@@ -107,7 +107,7 @@ export default {
             const savedApiCoupon = this.appliedCoupon ? this.appliedCoupon.code : null;
             const isUpdatedInput = savedApiCoupon !== this.internalDiscountCode;
             const isCouponNotFetched = this.appliedCoupon === null && this.internalDiscountCode !== '';
-            new Promise(res => {
+            new Promise((res) => {
                 if (isUpdatedInput || isCouponNotFetched) {
                     this.fetchCouponInfo().then(res);
                 } else res();

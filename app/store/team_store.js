@@ -8,38 +8,38 @@ export default {
         seenTeam: false
     },
     getters: {
-        firstTeam: state => {
+        firstTeam: (state) => {
             if (state.teams.length > 0) {
                 return state.teams[0];
             } else {
                 return null;
             }
         },
-        getTeamById: state => teamId => {
-            const teamIndex = state.teams.findIndex(t => t.id === teamId);
+        getTeamById: (state) => (teamId) => {
+            const teamIndex = state.teams.findIndex((t) => t.id === teamId);
             if (teamIndex !== -1) return state.teams[teamIndex];
         },
-        getAllTeamMembers: state => {
+        getAllTeamMembers: (state) => {
             return state.teams.reduce((acc, team) => acc.concat(team.leader, team.members), []);
         },
-        getMembersAndInvitations: state => {
+        getMembersAndInvitations: (state) => {
             const emailList = [];
             if (state.teams[0]) {
-                state.teams[0].members.forEach(m => emailList.push(m.email));
-                state.teams[0].invitations.forEach(m => emailList.push(m.sentTo));
+                state.teams[0].members.forEach((m) => emailList.push(m.email));
+                state.teams[0].invitations.forEach((m) => emailList.push(m.sentTo));
                 return emailList;
             } else return null;
         },
-        invitationByEmail: state => email => {
+        invitationByEmail: (state) => (email) => {
             const inv = state.teams[0]?.invitations;
-            return inv ? inv.filter(invitation => invitation?.sentTo === email) : [];
+            return inv ? inv.filter((invitation) => invitation?.sentTo === email) : [];
         },
-        invitations: state => {
+        invitations: (state) => {
             return state.teams[0]?.invitations ?? [];
         },
-        memberByEmail: state => email => {
+        memberByEmail: (state) => (email) => {
             const members = state.teams[0]?.members;
-            return members ? members.filter(member => member?.email === email) : [];
+            return members ? members.filter((member) => member?.email === email) : [];
         }
     },
     mutations: {
@@ -56,35 +56,35 @@ export default {
             state.teams = teams;
         },
         setInvitations(state, invitations) {
-            state.teams.forEach(t => {
+            state.teams.forEach((t) => {
                 if (invitations[t.id]) t.setInvitations(invitations[t.id]);
             });
         },
         updateInvitation(state, { invitation, status }) {
-            const teamIndex = state.teams.findIndex(t => t.id === invitation.teamId);
+            const teamIndex = state.teams.findIndex((t) => t.id === invitation.teamId);
             if (teamIndex === -1) return;
             state.teams[teamIndex].updateInvitation(invitation.id, status);
         },
         deleteMember(state, { teamId, memberId }) {
-            const teamIndex = state.teams.findIndex(t => t.id === teamId);
+            const teamIndex = state.teams.findIndex((t) => t.id === teamId);
             if (teamIndex === -1) return;
             state.teams[teamIndex].deleteMember(memberId);
         },
         deleteInvitation(state, { teamId, invitationId }) {
-            const teamIndex = state.teams.findIndex(t => t.id === teamId);
+            const teamIndex = state.teams.findIndex((t) => t.id === teamId);
             if (teamIndex === -1) return;
             state.teams[teamIndex].deleteInvitation(invitationId);
         }
     },
     actions: {
         fetchTeams(context) {
-            return TeamApi.getTeams().then(teams => {
+            return TeamApi.getTeams().then((teams) => {
                 context.commit('setTeams', teams);
                 return teams;
             });
         },
         fetchInvitations(context) {
-            return TeamApi.getInvitations(TeamApi.invitationKind.sent).then(invitations => {
+            return TeamApi.getInvitations(TeamApi.invitationKind.sent).then((invitations) => {
                 context.commit('setInvitations', invitations);
             });
         },

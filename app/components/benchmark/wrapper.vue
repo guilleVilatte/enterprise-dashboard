@@ -62,7 +62,7 @@ export default {
             return this.metrics?.totalEmailsReceived.status === STATUS.LOADED ? this.metrics.totalEmailsReceived.value : 0;
         },
         currentBenchmark() {
-            return this.benchmarks?.find(benchmark => benchmark?.category === this.current) ?? null;
+            return this.benchmarks?.find((benchmark) => benchmark?.category === this.current) ?? null;
         },
         teamStats() {
             if (this.isTeam) {
@@ -86,7 +86,7 @@ export default {
             teamData.sent.push({ email: 'Team Average', val: this.getAverage(this.teamStats, 'sent', 0) });
             teamData.average.push({ email: 'Team Average', val: this.getAverage(this.teamStats, 'avgResponse', 2) });
             if (this.teamStats) {
-                Object.keys(this.teamStats).forEach(member => {
+                Object.keys(this.teamStats).forEach((member) => {
                     {
                         if (this.selectedTeam?.length && this.selectedTeam.includes(this.teamStats[member].email)) {
                             teamData.received.push({ email: this.teamStats[member].email, val: this.teamStats[member].received });

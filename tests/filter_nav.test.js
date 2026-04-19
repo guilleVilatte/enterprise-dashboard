@@ -7,7 +7,7 @@ const configUrls = require('./config.json').urls;
 const testUtils = require('./dummy_server/utils');
 const apiEndpoints = require('./dummy_server/api_endpoints');
 
-describe('Filter Navbar', function() {
+describe('Filter Navbar', function () {
     this.timeout(10000);
     /**
      * @type {Wendigo.Browser}

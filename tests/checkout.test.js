@@ -51,7 +51,7 @@ function getConfirmMock(browser) {
     });
 }
 
-describe('Checkout', function() {
+describe('Checkout', function () {
     this.timeout(20000);
     this.retries(3);
     /**

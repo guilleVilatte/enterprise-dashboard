@@ -102,7 +102,7 @@ export default {
                 MetricType.ALL.totalUniqueRecipients.name,
                 MetricType.ALL.totalUniqueSenders.name,
                 MetricType.ALL.averageResponseTime.name
-            ].every(m => {
+            ].every((m) => {
                 return this.metrics[m].status === STATUS.LOADED;
             });
         },
@@ -141,19 +141,12 @@ export default {
             return this.$store.getters['filter/currentPageFilters'].dateFilter.timestampFrom;
         },
         lastMonth() {
-            return dayjs
-                .unix(this.timestampFrom)
-                .utc()
-                .subtract(1, 'month')
-                .format('MMMM');
+            return dayjs.unix(this.timestampFrom).utc().subtract(1, 'month').format('MMMM');
         },
         /* eslint-disable max-len */
         message() {
             const diff = this.summaryDiff;
-            const currentMonth = dayjs
-                .unix(this.timestampFrom)
-                .utc()
-                .format('MMMM');
+            const currentMonth = dayjs.unix(this.timestampFrom).utc().format('MMMM');
             switch (this.goodNewsType) {
                 case GOOD_NEWS_TYPE.responseTime:
                     return `<p>You took ${this.formattedAverageResponseTime()} on average to reply to your emails in ${currentMonth}<br/><span class="text-yive">${Math.abs(

@@ -2,7 +2,7 @@ const Wendigo = require('wendigo');
 
 const configUrls = require('./config.json').urls;
 
-describe('Summary Diff', function() {
+describe('Summary Diff', function () {
     this.timeout(20000);
     /**
      * @type {Wendigo.Browser}

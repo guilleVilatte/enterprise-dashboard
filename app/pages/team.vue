@@ -57,6 +57,16 @@ function handleUrlChange(vm, to, next) {
 export default {
     name: 'Team',
     components,
+    beforeRouteEnter(to, from, next) {
+        next((vm) => {
+            handleUrlChange(vm, to, next);
+            vm.routeEnter = true;
+        });
+    },
+    beforeRouteUpdate(to, from, next) {
+        handleUrlChange(this, to, next);
+        next();
+    },
     data() {
         return {
             paywallIllustration: illustrationTeamPaywall,
@@ -83,16 +93,6 @@ export default {
             ],
             routeEnter: false
         };
-    },
-    beforeRouteEnter(to, from, next) {
-        next(vm => {
-            handleUrlChange(vm, to, next);
-            vm.routeEnter = true;
-        });
-    },
-    beforeRouteUpdate(to, from, next) {
-        handleUrlChange(this, to, next);
-        next();
     },
     computed: {
         ...mapState('user', ['user']),

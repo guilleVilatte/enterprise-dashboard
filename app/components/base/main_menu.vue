@@ -65,7 +65,7 @@
                         >
                     </div>
                 </li>
-                <li v-if="this.$waffle.switch_is_active('alerting')" class="relative" :class="{ 'is-active': isCustomMetricMenuActive }" @click.stop="onCustomMetricsItemClick">
+                <li v-if="$waffle.switch_is_active('alerting')" class="relative" :class="{ 'is-active': isCustomMetricMenuActive }" @click.stop="onCustomMetricsItemClick">
                     <a class="is-flex flex-col has-text-centered yearly-report">
                         <i class="em-icon menu-weekly-report mb-2"></i>
                         <span v-if="showLabels">Custom Metrics</span>

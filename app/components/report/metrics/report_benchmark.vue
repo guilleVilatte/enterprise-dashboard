@@ -46,7 +46,7 @@ export default {
         ...mapState('user', ['user']),
         ...mapGetters('user', ['onboardingProfile']),
         benchmark() {
-            return this.benchmarks?.find(b => b.category === this.current) ?? null;
+            return this.benchmarks?.find((b) => b.category === this.current) ?? null;
         },
         benchmarkData() {
             return {

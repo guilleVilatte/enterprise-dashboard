@@ -1,8 +1,6 @@
 <template>
     <div>
-        <h2 class="has-text-weight-bold is-size-3 is-size-5-touch has-text-centered">
-            We help companies to create a data-driven culture with business intelligence
-        </h2>
+        <h2 class="has-text-weight-bold is-size-3 is-size-5-touch has-text-centered">We help companies to create a data-driven culture with business intelligence</h2>
         <p class="mt-5 mb-6 is-size-7 is-size-8-touch has-text-centered">Analyze and monitor complex email workflows with <b> Email Meter Enterprise</b></p>
         <div class="columns">
             <div class="column is-flex items-center">

@@ -133,7 +133,7 @@ export default {
                 // eslint-disable-next-line no-await-in-loop
                 await this.$store.dispatch('batch/fetchBatches');
                 // eslint-disable-next-line no-await-in-loop
-                await new Promise(res => setTimeout(res, 5000));
+                await new Promise((res) => setTimeout(res, 5000));
             }
         }
         this.$store.dispatch('batch/pollBatchProgress', { kind: BATCH_KINDS.yearly2022, timelapse: 5000 });
@@ -158,7 +158,7 @@ export default {
             this.showReport = !this.showReport;
         },
         async waitForCampaignLoaded() {
-            await new Promise(res => setTimeout(res, 1000));
+            await new Promise((res) => setTimeout(res, 1000));
             const metricToUse = 'totalEmailsSent';
             const isReady = () => {
                 const meta = this.$router.match('/year22').meta;
@@ -172,7 +172,7 @@ export default {
             // eslint-disable-next-line no-await-in-loop
             while (!(await isReady())) {
                 // eslint-disable-next-line no-await-in-loop
-                await new Promise(res => setTimeout(res, 2000));
+                await new Promise((res) => setTimeout(res, 2000));
             }
         }
     }

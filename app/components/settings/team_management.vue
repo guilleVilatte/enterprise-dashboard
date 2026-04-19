@@ -84,18 +84,18 @@ import settingsHelper from './helpers/permissions';
 
 export default {
     name: 'TeamManagement',
+    components: {
+        Spinner,
+        InvitationSummary
+    },
     beforeRouteEnter(to, from, next) {
-        next(vm => {
+        next((vm) => {
             settingsHelper.canNavigateToTeamManagement(vm, next);
         });
     },
     beforeRouteUpdate(to, from, next) {
         settingsHelper.canNavigateToTeamManagement(this, next);
         next();
-    },
-    components: {
-        Spinner,
-        InvitationSummary
     },
     computed: {
         team() {

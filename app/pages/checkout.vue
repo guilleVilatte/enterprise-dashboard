@@ -143,7 +143,7 @@ export default {
         TestimonialsCarousel
     },
     beforeRouteEnter(to, from, next) {
-        next(vm => {
+        next((vm) => {
             handleUrlChange(to, from, next, vm);
         });
     },

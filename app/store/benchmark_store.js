@@ -17,7 +17,7 @@ export default {
     actions: {
         fetchBenchmarks(context, data) {
             const benchmarkData = BenchmarkApi.fetchBenchmarks(data.month, data.year, data.allCat);
-            benchmarkData.then(b => context.commit('setBenchmarks', b));
+            benchmarkData.then((b) => context.commit('setBenchmarks', b));
             return benchmarkData;
         }
     }

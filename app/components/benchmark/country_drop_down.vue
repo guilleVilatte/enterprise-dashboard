@@ -27,8 +27,8 @@ export default {
     },
     mounted() {
         if (this.currentCountry) {
-            const lowerCase = Object.keys(COUNTRY_CODES).find(k => COUNTRY_CODES[k] === this.currentCountry);
-            const properCase = COUNTRIES.find(country => country.toLowerCase() === lowerCase);
+            const lowerCase = Object.keys(COUNTRY_CODES).find((k) => COUNTRY_CODES[k] === this.currentCountry);
+            const properCase = COUNTRIES.find((country) => country.toLowerCase() === lowerCase);
             this.country = properCase;
         }
     },

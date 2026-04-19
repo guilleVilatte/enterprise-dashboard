@@ -18,7 +18,7 @@
                     subtitle="All your reports, metrics and profile information will be gone forever if you delete your Email Meter account."
                     class="is-mobile"
                 >
-                    <template v-slot:field>
+                    <template #field>
                         <button class="button is-danger" @click="deleteAccount()">Delete</button>
                     </template>
                 </level-setting>

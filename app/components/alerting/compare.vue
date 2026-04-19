@@ -17,19 +17,11 @@
                 <span v-if="!customMetric.isTime" class="my-2 text-xl has-text-weight-bold">{{ item.value }}</span>
                 <div v-else class="my-2 flex w-9/12 mx-auto">
                     <div class="flex-1 flex flex-col">
-                        <span class="text-xl has-text-weight-bold">{{
-                            parseSeconds(item.value)
-                                .values[0].toString()
-                                .padStart(2, '0')
-                        }}</span>
+                        <span class="text-xl has-text-weight-bold">{{ parseSeconds(item.value).values[0].toString().padStart(2, '0') }}</span>
                         <span class="text-2xs">{{ parseSeconds(item.value).labels[0] }}</span>
                     </div>
                     <div v-if="parseSeconds(item.value).values[1]" class="flex-1 flex flex-col">
-                        <span class="text-xl has-text-weight-bold">{{
-                            parseSeconds(item.value)
-                                .values[1].toString()
-                                .padStart(2, '0')
-                        }}</span>
+                        <span class="text-xl has-text-weight-bold">{{ parseSeconds(item.value).values[1].toString().padStart(2, '0') }}</span>
                         <span class="text-2xs">{{ parseSeconds(item.value).labels[1] }}</span>
                     </div>
                 </div>
@@ -73,7 +65,7 @@ export default {
     computed: {
         ...mapGetters(['isMobileOrTablet']),
         richIncrements() {
-            return this.items.map(e => this.rate(e.increment));
+            return this.items.map((e) => this.rate(e.increment));
         },
         hasTitleBar() {
             return {

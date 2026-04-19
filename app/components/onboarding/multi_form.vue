@@ -172,7 +172,7 @@ export default {
     beforeMount() {
         this.$bus.on(this.$bus.events.acceptInvitation, this.skipFirstStep);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.acceptInvitation, this.skipFirstStep);
     },
     mounted() {
@@ -313,7 +313,9 @@ $gray-100: #f9fafb;
         height: 620px;
         width: 1000px;
     }
-    box-shadow: 0px 20px 25px rgba(0, 0, 0, 0.1), 0px 10px 10px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0px 20px 25px rgba(0, 0, 0, 0.1),
+        0px 10px 10px rgba(0, 0, 0, 0.04);
     .paginator {
         top: 24px;
         height: 0;

@@ -2,7 +2,7 @@
     <div v-click-outside="closeDropdown" class="drop-down">
         <div class="selected-opt rounded relative py-2 px-2 border" :class="isOpen ? 'active bg-blue-200' : 'bg-gray-300'">
             <div class="cursor-pointer rounded flex" @click="openDropdown">
-                <p class=" flex-1 mr-2 my-auto" :class="selected ? 'text-gray-900' : 'text-gray-600'">{{ selected ? selected : placeholder }}</p>
+                <p class="flex-1 mr-2 my-auto" :class="selected ? 'text-gray-900' : 'text-gray-600'">{{ selected ? selected : placeholder }}</p>
                 <a class="em-icon float-right text-gray-700 py-2 chevron-down transition" :class="{ 'rotate-45': isOpen }"></a>
             </div>
             <div v-if="isOpen" class="has-background-white rounded absolute z-10 shadow-md option-box mt-3 overflow-x-hidden w-full" :class="{ 'overflow-scroll': options.length > 6 }">
@@ -53,7 +53,7 @@ export default {
             return this.options;
         }
     },
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.activeSearch) window.removeEventListener('keypress', this.keyPressListener);
     },
     mounted() {

@@ -112,7 +112,7 @@ function registerApi() {
     for (const endpoint of routes) {
         app.get(endpoint, (req, res) => {
             const extraApiData = extraApis
-                .filter(apiName => apiEndpoints[apiName] && Object.keys(apiEndpoints[apiName]).length > 0)
+                .filter((apiName) => apiEndpoints[apiName] && Object.keys(apiEndpoints[apiName]).length > 0)
                 .reduce((obj, apiName) => {
                     return Object.assign(obj, apiEndpoints[apiName]);
                 }, {});
@@ -120,7 +120,7 @@ function registerApi() {
             const querystringParams = req.query;
             const whitelistedParamenters = ['group_by', 'unit', 'kind'];
             const queryFiltered = Object.keys(querystringParams)
-                .filter(k => whitelistedParamenters.includes(k))
+                .filter((k) => whitelistedParamenters.includes(k))
                 .reduce((a, k) => Object.assign({}, a, { [k]: querystringParams[k] }), {});
             if (Object.keys(queryFiltered).length === 0) {
                 setTimeout(() => res.json(endpoints[endpoint]), responseThrottling);
@@ -163,7 +163,7 @@ const toExport = {
         } else {
             app.use(
                 '/',
-                proxy(req => {
+                proxy((req) => {
                     const isBQIP = req.path.match(/\/bqi/);
                     if (isBQIP) return 'http://localhost:18888';
                     return 'http://localhost:8020';
@@ -177,7 +177,7 @@ const toExport = {
                 console.log(`Dummy API: http://localhost:${port}/ (Ctrl+C to stop)`);
                 resolve();
             });
-            server.once('error', err => {
+            server.once('error', (err) => {
                 if (err.code === 'EADDRINUSE') {
                     // eslint-disable-next-line no-console
                     console.error(
@@ -197,7 +197,7 @@ const toExport = {
 
 if (require.main === module) {
     const port = Number.parseInt(process.env.DUMMY_API_PORT || '8022', 10);
-    toExport.start(port, false).catch(err => {
+    toExport.start(port, false).catch((err) => {
         if (err && err.code === 'EADDRINUSE') {
             process.exit(0);
         }

@@ -10,7 +10,7 @@ export default class Filter {
     clone() {
         const cls = Object.getPrototypeOf(this);
         const properties = Object.getOwnPropertyNames(this);
-        const filteredProperties = properties.filter(k => k !== '__ob__').reduce((acc, k) => Object.assign({}, acc, { [k]: this[k] }), {});
+        const filteredProperties = properties.filter((k) => k !== '__ob__').reduce((acc, k) => Object.assign({}, acc, { [k]: this[k] }), {});
         return new cls.constructor(filteredProperties);
     }
 

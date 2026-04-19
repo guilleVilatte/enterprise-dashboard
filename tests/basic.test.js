@@ -3,7 +3,7 @@ const Wendigo = require('wendigo');
 const configUrls = require('./config.json').urls;
 const waffleWithoutYearly2020 = require('./dummy_server/utils').waffleWithoutYearly2020;
 
-describe('Basic Tier', function() {
+describe('Basic Tier', function () {
     this.timeout(10000);
     /**
      * @type {Wendigo.Browser}

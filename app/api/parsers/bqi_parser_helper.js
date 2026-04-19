@@ -9,7 +9,7 @@ function proccessByDaySeries(series, dimensionName, metricName) {
 
 function proccessByDaySeriesList(series, dimensionName, metricName) {
     const teamData = {};
-    series.forEach(el => {
+    series.forEach((el) => {
         if (el.address) {
             const formattedDate = dayjs.utc(el[dimensionName]).unix() * 1000;
             if (!teamData[el.address]) teamData[el.address] = {};
@@ -36,7 +36,7 @@ function proccessResponseTimeTrendsWeightedList(series) {
     const metricName = 'avg_reply_time';
     const countName = 'replied_emails';
     const teamData = {};
-    series.forEach(el => {
+    series.forEach((el) => {
         if (el.address) {
             const formattedDate = dayjs.utc(el[dimensionName]).unix() * 1000;
             if (!teamData[el.address]) teamData[el.address] = {};
@@ -47,7 +47,7 @@ function proccessResponseTimeTrendsWeightedList(series) {
 }
 
 function getMetricCountOrZero(metrics, selector, value) {
-    const metric = metrics.filter(item => item[selector] === value);
+    const metric = metrics.filter((item) => item[selector] === value);
     if (metric.length === 0) return 0;
     else return metric[0].count;
 }
@@ -55,12 +55,9 @@ function getMetricCountOrZero(metrics, selector, value) {
 function heatmapFormat(metrics) {
     const days = dayjs.en.weekdays;
     const result = metrics
-        .map(item => {
+        .map((item) => {
             return {
-                name: `${dayjs()
-                    .hour(item.hour)
-                    .minute(0)
-                    .format('HH:mm')}`,
+                name: `${dayjs().hour(item.hour).minute(0).format('HH:mm')}`,
                 data: [
                     {
                         x: days[item.weekday][0],
@@ -70,7 +67,7 @@ function heatmapFormat(metrics) {
             };
         })
         .reduce((list, item) => {
-            const found = list.find(f => f.name === item.name);
+            const found = list.find((f) => f.name === item.name);
             const value = item.data[0];
             if (!found) {
                 list.push({ name: item.name, data: [value] });
@@ -100,7 +97,7 @@ function processTimeDataSeries(series) {
 }
 
 function processTopInteractionField(rawInteractions) {
-    return rawInteractions.map(element => {
+    return rawInteractions.map((element) => {
         return {
             email: element.email_address,
             messages: element.messages,
@@ -113,7 +110,7 @@ function processTopInteractionField(rawInteractions) {
 }
 
 function processTeamStats(rawTeamStats) {
-    return rawTeamStats.map(item => ({
+    return rawTeamStats.map((item) => ({
         googleUserId: item.gmail_user_id,
         fullName: item.name,
         email: item.email,

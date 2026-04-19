@@ -62,10 +62,7 @@ export default {
         },
         getMonthStart() {
             if (this.dataSpan.timestampFrom > this.dataSpan.timestampFrom.clone().startOf('month')) {
-                return this.dataSpan.timestampFrom
-                    .clone()
-                    .add(1, 'month')
-                    .startOf('month');
+                return this.dataSpan.timestampFrom.clone().add(1, 'month').startOf('month');
             } else {
                 return this.dataSpan.timestampFrom.clone();
             }
@@ -76,12 +73,7 @@ export default {
     },
     mounted() {
         this.$nextTick(() => {
-            this.changeMonth(
-                dayjs
-                    .unix(this.$store.getters['filter/currentPageFilters'].dateFilter.timestampFrom)
-                    .utc()
-                    .toDate()
-            );
+            this.changeMonth(dayjs.unix(this.$store.getters['filter/currentPageFilters'].dateFilter.timestampFrom).utc().toDate());
         });
     },
     methods: {

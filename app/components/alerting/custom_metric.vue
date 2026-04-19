@@ -185,8 +185,8 @@ export default {
 
                 const pastPeriodDays = from.subtract(30 * monthDiff, 'day').unix() * 1000;
                 const currentPeriodData = Object.keys(this.customMetric.metricData.value)
-                    .filter(e => e > from)
-                    .map(ts => this.customMetric.metricData.value[ts]);
+                    .filter((e) => e > from)
+                    .map((ts) => this.customMetric.metricData.value[ts]);
 
                 if (this.customMetric.isTime) {
                     currentPeriodValue = average(currentPeriodData);
@@ -195,8 +195,8 @@ export default {
                 }
 
                 const previousPeriodData = Object.keys(this.customMetric.metricData.value)
-                    .filter(e => e < from && e > pastPeriodDays)
-                    .map(ts => this.customMetric.metricData.value[ts]);
+                    .filter((e) => e < from && e > pastPeriodDays)
+                    .map((ts) => this.customMetric.metricData.value[ts]);
                 if (this.customMetric.isTime) {
                     previousPeriodValue = average(previousPeriodData);
                 } else {
@@ -232,13 +232,8 @@ export default {
         metricFilters() {
             const metricFilters = this.customMetric?.getParsedFilters();
             if (!metricFilters.dateFilter) {
-                const from = dayjs()
-                    .startOf(this.period)
-                    .subtract({ day: 29, week: 3, month: 5 }[this.period], this.period)
-                    .unix();
-                const to = dayjs()
-                    .subtract(1, 'day')
-                    .unix();
+                const from = dayjs().startOf(this.period).subtract({ day: 29, week: 3, month: 5 }[this.period], this.period).unix();
+                const to = dayjs().subtract(1, 'day').unix();
                 metricFilters.dateFilter = new DateFilter(from, to);
             }
 
@@ -285,10 +280,10 @@ export default {
     beforeMount() {
         this.setCustomMetric();
 
-        if (!this.customMetrics.find(m => m.slug === this.$route.params.customMetric)) this.$router.push({ name: 'customMetrics' });
+        if (!this.customMetrics.find((m) => m.slug === this.$route.params.customMetric)) this.$router.push({ name: 'customMetrics' });
         this.$bus.on(this.$bus.events.setAlertWindow, this.setPeriod);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.$bus.off(this.$bus.events.setAlertWindow, this.setPeriod);
     },
     methods: {
@@ -296,7 +291,7 @@ export default {
             this.dropDownOpen = false;
         },
         setCustomMetric() {
-            this.customMetric = this.customMetrics.find(m => m.slug === this.$route.params.customMetric);
+            this.customMetric = this.customMetrics.find((m) => m.slug === this.$route.params.customMetric);
         },
         onManageUsers() {
             this.$router.push({ name: PAGE_NAMES.customMetrics, params: { action: EDIT_ACTIONS.editTeam, customMetric: this.customMetric } });
@@ -318,18 +313,18 @@ export default {
             });
         },
         setPeriod(val) {
-            PERIOD_OPTIONS.forEach(elem => {
+            PERIOD_OPTIONS.forEach((elem) => {
                 if (val.window === elem.value) this.period = elem.text.toLowerCase();
             });
         },
         getPeriod() {
-            const window = PERIOD_OPTIONS.filter(elem => this.period === elem.text.toLowerCase());
+            const window = PERIOD_OPTIONS.filter((elem) => this.period === elem.text.toLowerCase());
             return window[0].value;
         },
         getChipsData() {
             const daysList = Object.keys(this.nonDateFilteredMetricData)
                 .reverse()
-                .map(d => dayjs.unix(d / 1000));
+                .map((d) => dayjs.unix(d / 1000));
             const periodData = [];
             const jump = 30;
             const periods = [1, 2, 3, 6, 12, 24];
@@ -338,14 +333,14 @@ export default {
                 const from = to - jump;
                 const resentDay = dayjs.utc().subtract(from, 'day');
                 const oldestDate = dayjs.utc().subtract(to, 'day');
-                const periodDateList = daysList.filter(d => {
+                const periodDateList = daysList.filter((d) => {
                     const a = d.isAfter(oldestDate) && d.isBefore(resentDay);
                     return a;
                 });
                 if (periodDateList.length === 0) {
                     periodData[index] = 0;
                 } else {
-                    const periodValues = periodDateList.map(d => {
+                    const periodValues = periodDateList.map((d) => {
                         const key = d.unix() * 1000;
                         return this.nonDateFilteredMetricData[key];
                     });

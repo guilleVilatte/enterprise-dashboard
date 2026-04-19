@@ -173,12 +173,12 @@ export default {
             if (this.showTeamView && !this.teamChartData) return CHART_STATUSES.loading;
             const hasAnyData = () => {
                 if (this.showTeamView && this.teamChartData?.teamView)
-                    return this.teamChartData.teamView.every(t => {
+                    return this.teamChartData.teamView.every((t) => {
                         return t.data.y?.length > 1;
                     });
                 else return this.customMetric.metricData.value ? Object.keys(this.customMetric.metricData.value).length !== 0 : false;
             };
-            const allDataIsZero = () => this.chartData?.y.every(e => e === 0);
+            const allDataIsZero = () => this.chartData?.y.every((e) => e === 0);
             const metricStatus = this.customMetric.metricData?.status;
 
             if (this.refreshing) return CHART_STATUSES.refresing;
@@ -223,7 +223,7 @@ export default {
                     const dataValues = this.groupDates(teamGroupedData[m]);
                     avg.push(...dataValues.y);
                     if (dataValues.max > max) max = dataValues.max;
-                    const allZero = dataValues.y.every(val => val === 0);
+                    const allZero = dataValues.y.every((val) => val === 0);
                     if (!allZero) {
                         team.push({ 'email': m, 'color': i, 'data': dataValues });
                         emails.push(m);
@@ -237,7 +237,7 @@ export default {
         chartSeries() {
             const teamSeries = [];
             if (this.isTeam && this.teamChartData?.teamView && this.showTeamView) {
-                this.teamChartData.teamView.forEach(m => {
+                this.teamChartData.teamView.forEach((m) => {
                     teamSeries.push({ 'name': m.email, 'type': 'line', 'data': m.data.y });
                 });
             }
@@ -265,7 +265,7 @@ export default {
                     'min': 0,
                     'labels': {
                         'minWidth': 45,
-                        'formatter': value => {
+                        'formatter': (value) => {
                             if (this.customMetric.isTime) {
                                 return this.formatDate(value);
                             } else {
@@ -323,15 +323,15 @@ export default {
             return opt;
         },
         membersBelowAverage() {
-            if (this.showTeamView && this.teamChartData?.teamView) return this.teamChartData.teamView.filter(m => m.data.avg < this.teamChartData.teamAvg);
+            if (this.showTeamView && this.teamChartData?.teamView) return this.teamChartData.teamView.filter((m) => m.data.avg < this.teamChartData.teamAvg);
             else return null;
         },
         noDataMembers() {
             if (this.teamChartData) {
                 const members = this.getAllTeamMembers;
                 const queryMembers = this.customMetric.queryParams.user_ids.split(',');
-                const metricUsers = members.filter(member => queryMembers.includes(String(member.googleUserId))).map(m => m.email);
-                const missing = metricUsers.filter(val => !this.teamChartData.membersWithData.includes(val));
+                const metricUsers = members.filter((member) => queryMembers.includes(String(member.googleUserId))).map((m) => m.email);
+                const missing = metricUsers.filter((val) => !this.teamChartData.membersWithData.includes(val));
                 return missing;
             } else return null;
         }
@@ -356,7 +356,7 @@ export default {
             if (this.cropDate) {
                 const minDay = dayjs.unix(this.metricFilters.dateFilter.timestampFrom).subtract(1, 'day');
                 const maxDay = dayjs.unix(this.metricFilters.dateFilter.timestampTo);
-                groupedDataDates = groupedDataDates.filter(ts => {
+                groupedDataDates = groupedDataDates.filter((ts) => {
                     const date = dayjs.unix(ts / 1000);
                     return date.isAfter(minDay).valueOf() && date.isBefore(maxDay);
                 });

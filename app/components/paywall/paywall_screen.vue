@@ -2,7 +2,7 @@
     <div class="box p-0">
         <div class="p-6 header">
             <paywall-screen-header :illustration="illustration" :features="titleFeatures" :title="title" :go-premium="goPremium">
-                <template v-slot:subtitle>
+                <template #subtitle>
                     Start enjoying the benefits of a Pro user now for just
                     <span class="has-text-primary has-text-weight-bold">${{ STRIPE_PRICING.yearlyJune2019 }}/month</span>
                     billed yearly. You can cancel anytime.

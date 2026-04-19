@@ -79,9 +79,9 @@ export default {
     },
     computed: {
         convertToInternal() {
-            return this.value.map(e => {
+            return this.value.map((e) => {
                 return {
-                    workingDays: enLocale.weekdaysShort.map(day => e[0].includes(day)),
+                    workingDays: enLocale.weekdaysShort.map((day) => e[0].includes(day)),
                     workingHours: {
                         fromHour: this.formatHourToInternal(e[1]),
                         toHour: this.formatHourToInternal(e[2])
@@ -90,13 +90,10 @@ export default {
             });
         },
         convertToExternal() {
-            return this.elements.map(elem => {
+            return this.elements.map((elem) => {
                 const workingDays = elem.workingDays
                     .map((d, i) => {
-                        if (d)
-                            return dayjs()
-                                .day(i)
-                                .format('ddd');
+                        if (d) return dayjs().day(i).format('ddd');
                         return false;
                     })
                     .filter(Boolean);
@@ -105,7 +102,7 @@ export default {
             });
         },
         elementsEditing() {
-            return this.elements.map(el => el.workingDays.some(Boolean) && el.workingHours.fromHour !== null && el.workingHours.toHour !== null);
+            return this.elements.map((el) => el.workingDays.some(Boolean) && el.workingHours.fromHour !== null && el.workingHours.toHour !== null);
         },
         canAddElements() {
             return !(this.errorRows.some(Boolean) || this.duplicateRows.some(Boolean));

@@ -51,7 +51,7 @@ const LINE_CHART_OPTIONS = {
     },
     tooltip: {
         y: {
-            formatter: val => val.toFixed(0)
+            formatter: (val) => val.toFixed(0)
         }
     },
     dataLabels: {
@@ -99,7 +99,7 @@ const HEATMAP_CHART_OPTIONS = {
     },
     tooltip: {
         y: {
-            formatter: val => val.toFixed(0)
+            formatter: (val) => val.toFixed(0)
         }
     },
     plotOptions: {
@@ -181,4 +181,4 @@ const BENCHMARKS_CHART_OPTIONS = {
     }
 };
 
-export { DONUT_CHART_OPTIONS, LINE_CHART_OPTIONS, BAR_CHART_OPTIONS, HEATMAP_CHART_OPTIONS, BENCHMARKS_CHART_OPTIONS };
+export { BAR_CHART_OPTIONS, BENCHMARKS_CHART_OPTIONS, DONUT_CHART_OPTIONS, HEATMAP_CHART_OPTIONS, LINE_CHART_OPTIONS };

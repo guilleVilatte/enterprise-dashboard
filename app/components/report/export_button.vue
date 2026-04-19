@@ -46,7 +46,7 @@ export default {
                 this.exporting = true;
                 const filters = `${this.currentFilters}${this.metricFilter}`;
                 asyncCvsExport(this.exportType, filters)
-                    .then(res => {
+                    .then((res) => {
                         if (!res.cached) {
                             if (this.user.isTrial) this.$bus.emit(this.$bus.events.showModal, modalsEnum.freeTrial, { isLarge: false, isSmall: true, csv: true });
                             else {
@@ -64,7 +64,7 @@ export default {
                             });
                         }
                     })
-                    .catch(err => {
+                    .catch((err) => {
                         Log.error(err);
                         this.$bus.emit(this.$bus.events.notification, {
                             notificationStatus: 'danger',

@@ -8,7 +8,7 @@
                 <div class="tile">
                     <div class="tile is-4 is-parent ml-auto">
                         <account-card id="plan" title="Your Plan">
-                            <template v-slot:card-content>
+                            <template #card-content>
                                 <div class="flex-1">
                                     <p>{{ planName }}</p>
                                     <template v-if="teamData">
@@ -35,7 +35,7 @@
                                     </p>
                                 </div>
                             </template>
-                            <template v-if="!teamData || (teamData && teamData.active === 0 && teamData.inactive === 0)" v-slot:card-footer-item>
+                            <template v-if="!teamData || (teamData && teamData.active === 0 && teamData.inactive === 0)" #card-footer-item>
                                 <router-link v-if="!subscription.id" class="button is-transparent has-text-primary" to="/get-premium/">Reactivate Pro</router-link>
                                 <a v-else-if="!subscription.cancelAtPeriodEnd" id="barecancel-trigger" class="button is-transparent has-text-danger" @click="onCancelClicked">Cancel plan</a>
                                 <a v-else class="button is-transparent has-text-primary" @click="showReactivatePlan()">Reactivate</a>
@@ -44,7 +44,7 @@
                     </div>
                     <div v-if="subscription.id && card" class="tile is-4 is-parent">
                         <account-card id="payment-method" title="Payment Method">
-                            <template v-slot:card-content>
+                            <template #card-content>
                                 <div class="is-flex">
                                     <img :src="CREDIT_CARD[card.creditCardBrand]" width="30px" height="auto" class="mr-2" alt="Credit card brand" />
                                     <div>
@@ -53,7 +53,7 @@
                                     </div>
                                 </div>
                             </template>
-                            <template v-slot:card-footer-item>
+                            <template #card-footer-item>
                                 <a class="button is-transparent has-text-primary" @click="showEditPaymentMethod">
                                     <span class="icon">
                                         <i class="em-icon edit"></i>
@@ -65,7 +65,7 @@
                     </div>
                     <div v-if="subscription.id" class="tile is-4 is-parent mr-auto">
                         <account-card id="billing-info" title="Billing Information">
-                            <template v-slot:card-content>
+                            <template #card-content>
                                 <p>{{ customer.address.name }}</p>
                                 <p>{{ customer.email }}</p>
                                 <p>{{ customer.address.line1 }}</p>
@@ -74,7 +74,7 @@
                                 </p>
                                 <p v-if="customer.address.country">{{ getCountryName(customer.address.country) }}</p>
                             </template>
-                            <template v-slot:card-footer-item>
+                            <template #card-footer-item>
                                 <a class="button is-transparent has-text-primary" @click="showEditBillingInfo">
                                     <span class="icon">
                                         <i class="em-icon edit"></i>
@@ -140,7 +140,7 @@ export default {
         },
         teamData() {
             if (this.firstTeam) {
-                const inactiveTeamMembers = this.firstTeam.members.filter(member => member.expiresAt !== null);
+                const inactiveTeamMembers = this.firstTeam.members.filter((member) => member.expiresAt !== null);
                 let tooltipText = null;
                 if (inactiveTeamMembers.length !== 0) {
                     const formattedDate = this.$root.$options.filters.formatDate(inactiveTeamMembers[0].expiresAt);
@@ -197,9 +197,9 @@ export default {
         } else {
             window.barecancel = { created: !0 };
             const a = document.createElement('script');
-            (a.src = 'https://baremetrics-barecancel.baremetrics.com/js/application.js'), (a.async = !0);
+            ((a.src = 'https://baremetrics-barecancel.baremetrics.com/js/application.js'), (a.async = !0));
             const b = document.getElementsByTagName('script')[0];
-            b.parentNode.insertBefore(a, b),
+            (b.parentNode.insertBefore(a, b),
                 (window.barecancel.params = {
                     access_token_id: process.env.BAREMETRICS_KEY,
                     subscription_oids: [this.subscription.id],
@@ -211,7 +211,7 @@ export default {
                     callback_error(data) {
                         Log.error(new Error('Error while canceling subscription in barecancel.'), { data: data });
                     }
-                });
+                }));
         }
         /* eslint-enable camelcase, no-unused-expressions, no-sequences */
     },
@@ -229,7 +229,7 @@ export default {
             return countryList.getName(abbr);
         },
         async onCancelClicked() {
-            await new Promise(res => {
+            await new Promise((res) => {
                 const beginLoop = new Date();
                 let loopId = null;
                 loopId = setInterval(() => {
@@ -241,7 +241,7 @@ export default {
                     }
                 }, 100);
             });
-            Array.from(document.querySelectorAll('.bm-cancel-modal input.bm-row-radio')).forEach(el => {
+            Array.from(document.querySelectorAll('.bm-cancel-modal input.bm-row-radio')).forEach((el) => {
                 el.addEventListener('change', () => {
                     if (el.checked) this.onBarecancelRadioSelected(el.parentElement.innerText);
                 });

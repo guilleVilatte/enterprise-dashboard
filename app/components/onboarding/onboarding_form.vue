@@ -9,9 +9,9 @@
         @form-selected-personal="onFormSelectedPersonal"
         @show-team="updateShowTeam"
     >
-        <template v-slot:back-button-text>Back</template>
-        <template v-slot:confirm-button-text>Confirm</template>
-        <template v-if="isWhileOnboarding" v-slot:hint-footer>
+        <template #back-button-text>Back</template>
+        <template #confirm-button-text>Confirm</template>
+        <template v-if="isWhileOnboarding" #hint-footer>
             <hr class="w-full" />
             <p class="has-text-weight-bold">We're nearly finished</p>
             <p class="is-size-7">Email Meter is now collecting your email stats.</p>

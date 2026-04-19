@@ -94,8 +94,8 @@ export default {
     computed: {
         selectedEmails() {
             return Object.keys(this.checked)
-                .filter(email => this.checked[email])
-                .map(email => this.teamMembers.find(tm => tm.email === email));
+                .filter((email) => this.checked[email])
+                .map((email) => this.teamMembers.find((tm) => tm.email === email));
         }
     },
     watch: {
@@ -108,14 +108,14 @@ export default {
         }
     },
     mounted() {
-        window.onpopstate = event => {
+        window.onpopstate = (event) => {
             if (event.state) this.$emit('back');
         };
         this.$emit('set-previous', 'metricName');
     },
     beforeMount() {
         if (this.teamParams) {
-            this.teamParams.forEach(member => {
+            this.teamParams.forEach((member) => {
                 this.$set(this.checked, member.email, true);
             });
         }
@@ -141,7 +141,7 @@ export default {
             });
         },
         onSearch() {
-            this.componentTeamMembers = this.teamMembers.filter(m => m.email.includes(this.searchTerm));
+            this.componentTeamMembers = this.teamMembers.filter((m) => m.email.includes(this.searchTerm));
         }
     }
 };

@@ -167,7 +167,7 @@ export default {
             return this.user.config.queryGlobalSettings.exclude_automated.active;
         },
         selectedValue() {
-            return this.inputValues.map(t => (t.text ? t.text.toLowerCase() : t));
+            return this.inputValues.map((t) => (t.text ? t.text.toLowerCase() : t));
         },
         showTarget() {
             return this.filterKind.filter.prototype instanceof AdvancedFilters.TargetedAdvancedFilter;
@@ -206,7 +206,7 @@ export default {
             if (this.excludedAutomatedActive) {
                 delete FILTER_KIND[AdvancedFilters.AutomatedFilter.id];
             }
-            return Object.keys(FILTER_KIND).map(key => {
+            return Object.keys(FILTER_KIND).map((key) => {
                 return {
                     key: key,
                     name: FILTER_KIND[key].name
@@ -272,7 +272,7 @@ export default {
         },
         _processOptions(options) {
             if (!options) return null;
-            return Object.keys(options).map(k => {
+            return Object.keys(options).map((k) => {
                 return {
                     key: k,
                     name: options[k]

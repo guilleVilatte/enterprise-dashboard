@@ -67,7 +67,7 @@ export default {
         },
         pendingInvitations() {
             if (this.onboarding) return this.team.invitations;
-            else return this.team.invitations.filter(i => i.status !== INVITATION_STATUS.accepted);
+            else return this.team.invitations.filter((i) => i.status !== INVITATION_STATUS.accepted);
         }
     },
     methods: {

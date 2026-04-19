@@ -6,7 +6,7 @@ const apiEndpoints = require('./dummy_server/api_endpoints');
 const configUrls = require('./config.json').urls;
 const testUtils = require('./dummy_server/utils');
 
-describe('Settings', function() {
+describe('Settings', function () {
     this.timeout(10000);
     /**
      * @type {Wendigo.Browser}
@@ -428,16 +428,16 @@ describe('Settings', function() {
             await browser.click('#business-hours-checkbox');
             await browser.waitFor(from);
             await browser.select(from, '5');
-            await browser.waitFor(s => document.querySelectorAll(s).length === 5, 250, `${to} > option:disabled`); // eslint-disable-line max-nested-callbacks
+            await browser.waitFor((s) => document.querySelectorAll(s).length === 5, 250, `${to} > option:disabled`); // eslint-disable-line max-nested-callbacks
             await browser.select(to, '16');
-            await browser.waitFor(s => document.querySelectorAll(s).length === 7, 250, `${from} > option:disabled`); // eslint-disable-line max-nested-callbacks
+            await browser.waitFor((s) => document.querySelectorAll(s).length === 7, 250, `${from} > option:disabled`); // eslint-disable-line max-nested-callbacks
         });
 
         it('Add and remove rows', async () => {
             const add = '#business-hours-setting div.cursor-pointer';
             const rows = '#business-hours-setting .bh-item';
             await browser.click('#business-hours-checkbox');
-            await browser.waitFor(s => document.querySelectorAll(s).length === 1, 100, rows); // eslint-disable-line max-nested-callbacks
+            await browser.waitFor((s) => document.querySelectorAll(s).length === 1, 100, rows); // eslint-disable-line max-nested-callbacks
             await browser.assert.elements(rows, 1);
             await browser.click(add);
             await browser.assert.elements(rows, 2);
@@ -492,7 +492,7 @@ describe('Settings', function() {
 
         it('Data is shown correctly from request', async () => {
             await browser.assert.not.checked('#business-hours-checkbox');
-            await browser.waitFor(s => document.querySelectorAll(s).length === 1, 100, '#business-hours-setting div.column > div.is-primary-light'); // eslint-disable-line max-nested-callbacks
+            await browser.waitFor((s) => document.querySelectorAll(s).length === 1, 100, '#business-hours-setting div.column > div.is-primary-light'); // eslint-disable-line max-nested-callbacks
             await browser.assert.class('#business-hours-setting .columns > .column.is-full:nth-child(3) > .bh-item button.circle-button:nth-child(1)', 'is-white');
             await browser.assert.class('#business-hours-setting .columns > .column.is-full:nth-child(3) > .bh-item button.circle-button:nth-child(2)', 'is-primary');
             await browser.assert.class('#business-hours-setting .columns > .column.is-full:nth-child(3) > .bh-item button.circle-button:nth-child(3)', 'is-primary');

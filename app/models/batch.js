@@ -32,4 +32,4 @@ class BatchData {
     }
 }
 
-export { BATCH_STATUS, BATCH_KINDS, BatchData };
+export { BATCH_KINDS, BATCH_STATUS, BatchData };

@@ -242,14 +242,8 @@ export default {
         exportToCSV() {
             const to = this.currentPageFilters.dateFilter.timestampTo;
             const from = this.currentPageFilters.dateFilter.timestampFrom;
-            const toDate = dayjs
-                .unix(to)
-                .utc()
-                .format('YYYY-MM-DD');
-            const fromDate = dayjs
-                .unix(from)
-                .utc()
-                .format('YYYY-MM-DD');
+            const toDate = dayjs.unix(to).utc().format('YYYY-MM-DD');
+            const fromDate = dayjs.unix(from).utc().format('YYYY-MM-DD');
             window.dataLayer.push({
                 event: 'teamCSVButton'
             });

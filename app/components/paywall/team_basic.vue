@@ -337,7 +337,7 @@ export default {
             return this.currentPeriodData !== null && this.previousPeriodData !== null;
         },
         isMetricsInStore() {
-            return Object.keys(METRIC_TYPE.TEAM_PAYWALL).every(metricName => this.metrics?.[metricName]?.status === 'LOADED');
+            return Object.keys(METRIC_TYPE.TEAM_PAYWALL).every((metricName) => this.metrics?.[metricName]?.status === 'LOADED');
         },
         formattedResponseTime() {
             if (this.isMetricsInStore) return dateHelpers.formatDate(this.metrics.averageResponseTime.value);
@@ -395,13 +395,7 @@ export default {
     },
     methods: {
         _loadMonthMetricData(month) {
-            const dateFilter = dateHelpers.getPeriodSpan(
-                dayjs
-                    .utc()
-                    .subtract(month, 'month')
-                    .unix() * 1000,
-                'month'
-            );
+            const dateFilter = dateHelpers.getPeriodSpan(dayjs.utc().subtract(month, 'month').unix() * 1000, 'month');
             this.$store.dispatch('filter/changeFilters', {
                 page: this.$route.path,
                 filters: { dateFilter },

@@ -59,14 +59,8 @@ function formatDate(seconds) {
 /* eslint-enable complexity */
 
 function getPeriodSpan(date, periodName) {
-    const tsFrom = dayjs(date)
-        .utc()
-        .startOf(periodName)
-        .unix();
-    const tsTo = dayjs(date)
-        .utc()
-        .endOf(periodName)
-        .unix();
+    const tsFrom = dayjs(date).utc().startOf(periodName).unix();
+    const tsTo = dayjs(date).utc().endOf(periodName).unix();
     return new DateFilter(tsFrom, tsTo);
 }
 
@@ -84,10 +78,7 @@ function getLastCustomPeriod(from, to) {
     const toDay = dayjs(to * 1000);
     const daysDiff = toDay.diff(fromDay, 'day') + 1;
     const tsFrom = fromDay.subtract(daysDiff, 'day').unix();
-    const tsTo = fromDay
-        .subtract(1, 'day')
-        .endOf('day')
-        .unix();
+    const tsTo = fromDay.subtract(1, 'day').endOf('day').unix();
     return new DateFilter(tsFrom, tsTo);
 }
 
@@ -117,10 +108,7 @@ function getSpanKind(timestampFrom, timestampTo) {
 /* eslint-enable complexity */
 
 function getIntervalFromHour(hour) {
-    const hourFrom = dayjs()
-        .hour(hour)
-        .minute(0)
-        .format('h:mm A');
+    const hourFrom = dayjs().hour(hour).minute(0).format('h:mm A');
     const hourTo = dayjs()
         .hour(hour + 1)
         .minute(0)
@@ -152,10 +140,7 @@ function estimateEndOfPercent(firstProgress, firstProgressTs, currentPercent) {
 function regroupDataSeries(series, regroupBy) {
     const sortedDates = Object.keys(series).reduce((acc, ts) => {
         const date = dayjs.unix(ts / 1000);
-        const startOfMonth = date
-            .utc()
-            .startOf(regroupBy)
-            .unix();
+        const startOfMonth = date.utc().startOf(regroupBy).unix();
 
         return Object.assign({}, acc, {
             [ts]: startOfMonth * 1000

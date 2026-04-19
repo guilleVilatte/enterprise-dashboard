@@ -68,7 +68,7 @@ export default {
     },
     mounted() {
         if (this.currentValues?.use) {
-            const val = this.firstChoices.find(v => v.value === this.currentValues.use);
+            const val = this.firstChoices.find((v) => v.value === this.currentValues.use);
             this.info[BENCHMARKS_CAT.use] = val;
         }
     },

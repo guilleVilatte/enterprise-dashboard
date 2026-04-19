@@ -52,17 +52,17 @@ export default {
     },
     actions: {
         fetchStatus({ commit }) {
-            return ReferralApi.getStatus().then(referralStatus => {
+            return ReferralApi.getStatus().then((referralStatus) => {
                 commit('setReferralStatus', referralStatus);
             });
         },
         fetchSuggestions({ commit }) {
-            return ReferralApi.getSuggestions().then(suggestions => {
+            return ReferralApi.getSuggestions().then((suggestions) => {
                 commit('setSuggestions', suggestions);
             });
         },
         fetchYearly2022Suggestions({ commit }) {
-            return ReferralApi.getYearly2022Suggestions().then(suggestions => {
+            return ReferralApi.getYearly2022Suggestions().then((suggestions) => {
                 commit('setYearly2022Suggestions', suggestions);
             });
         }

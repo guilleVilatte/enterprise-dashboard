@@ -13,7 +13,7 @@
                     subtitle="If you enable this, you will receive an email when your monthly report is ready."
                     class="is-mobile"
                 >
-                    <template v-slot:field>
+                    <template #field>
                         <div class="field">
                             <input id="monthly-checkbox" v-model="settings.emailMonthly" type="checkbox" name="monthly" class="switch is-rounded is-primary" checked="checked" />
                             <label for="monthly-checkbox"></label>
@@ -27,7 +27,7 @@
                     subtitle="If you enable this, you will receive an email when your weekly report is ready."
                     class="is-mobile"
                 >
-                    <template v-slot:field>
+                    <template #field>
                         <div class="field">
                             <input id="weekly-checkbox" v-model="settings.emailWeekly" type="checkbox" name="weekly" class="switch is-rounded is-primary" checked="checked" />
                             <label for="weekly-checkbox"></label>
@@ -35,7 +35,7 @@
                     </template>
                 </level-setting>
                 <level-setting id="timezone-setting" icon="em-icon timezone" title="Your Timezone" subtitle="Select the timezone for your email statistics.">
-                    <template v-slot:field>
+                    <template #field>
                         <div class="field">
                             <div class="control">
                                 <div class="select">
@@ -55,7 +55,7 @@
                             subtitle="If you enable this, we'll take into account your work hours when we calculate your Response Time metrics."
                             class="is-mobile"
                         >
-                            <template v-slot:field>
+                            <template #field>
                                 <div class="field">
                                     <div v-if="!canBusinessHours" @click.stop="showBusinessHoursPaywall">
                                         <input type="checkbox" name="business-hours" class="switch is-rounded is-primary" />
@@ -75,7 +75,7 @@
                         @editing="editingBusinessHours = $event"
                     ></business-hours>
                 </div>
-                <div id="automated-messages-setting" class="columns is-multiline mx-0 ">
+                <div id="automated-messages-setting" class="columns is-multiline mx-0">
                     <div class="column px-0 is-full">
                         <level-setting
                             icon="em-icon alert"
@@ -83,7 +83,7 @@
                             subtitle="This will exclude automated emails from all calculations and sub-calculations for your metrics."
                             class="is-mobile"
                         >
-                            <template v-slot:field>
+                            <template #field>
                                 <div class="field">
                                     <div v-if="!canAutomatedMessages" @click.stop="showAutomatedMessages">
                                         <input type="checkbox" name="automated-messages" class="switch is-rounded is-primary" />
@@ -100,7 +100,7 @@
                                     <label for="automated-messages-checkbox"></label>
                                 </div>
                             </template>
-                            <template v-slot:tooltip>
+                            <template #tooltip>
                                 <tooltip
                                     :description-html="automatedTooltip"
                                     :button-text="'Find out more'"
@@ -246,7 +246,7 @@ export default {
                         const overlaps = resJSON.business_hours.overlaps;
                         const failing = Object.keys(overlaps).concat(Object.values(overlaps));
                         const temp = [];
-                        Array.from(new Set(failing.map(Number))).forEach(i => {
+                        Array.from(new Set(failing.map(Number))).forEach((i) => {
                             temp[i] = true;
                         });
                         this.businessHoursErrorRows = temp;

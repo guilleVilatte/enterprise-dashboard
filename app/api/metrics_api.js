@@ -21,7 +21,7 @@ export default class MetricsAPI {
         if (appReferrer) extraHeaders['X-App-Referrer'] = appReferrer;
 
         return BqiApi.doRequest(MetricType.ALL[metricName], filterParams, false, extraHeaders)
-            .then(res => MetricType.ALL[metricName].parseMetric(res))
+            .then((res) => MetricType.ALL[metricName].parseMetric(res))
             .catch(({ debug }) => {
                 Log.error(new Error('Failed to load metric'), {
                     ...debug,

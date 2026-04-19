@@ -91,7 +91,7 @@ class ExclusiveAdvancedFilter extends AdvancedFilter {
 
     _parseKey(key) {
         const keys = Object.keys(ExclusiveAdvancedFilter.excludedOptions);
-        this.excluded = keys.find(e => key.startsWith(e));
+        this.excluded = keys.find((e) => key.startsWith(e));
     }
 
     /**

@@ -57,7 +57,7 @@ export default {
         chartData() {
             let data = [];
             if (this.isTeam && !this.report) {
-                this.metric.value.forEach(d => {
+                this.metric.value.forEach((d) => {
                     data.push({
                         name: d.email,
                         x: '',
