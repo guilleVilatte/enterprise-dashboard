@@ -2,37 +2,30 @@
     <div class="skeleton" :class="{ animated: animated }" :style="parentStyle"></div>
 </template>
 
-<script>
-export default {
-    name: 'Skeleton',
-    props: {
-        x: {
-            type: Number,
-            default: null
-        },
-        y: {
-            type: Number,
-            default: null
-        },
-        animated: {
-            type: Boolean,
-            default: true
-        }
+<script setup>
+import { computed } from 'vue';
+
+const props = defineProps({
+    x: {
+        type: Number,
+        default: null
     },
-    computed: {
-        parentStyle() {
-            let result = '';
-            if (this.x) result += `width: ${this.x}px;`;
-            if (this.y) result += `height: ${this.y}px;`;
-            return result;
-        },
-        loaderStyle() {
-            let result = '';
-            if (this.x) result += `width: ${this.y}px; height: ${this.y}px;`;
-            return result;
-        }
+    y: {
+        type: Number,
+        default: null
+    },
+    animated: {
+        type: Boolean,
+        default: true
     }
-};
+});
+
+const parentStyle = computed(() => {
+    let result = '';
+    if (props.x) result += `width: ${props.x}px;`;
+    if (props.y) result += `height: ${props.y}px;`;
+    return result;
+});
 </script>
 
 <style lang="scss" scoped>

@@ -96,7 +96,9 @@
         "wendigo-vue-plugin": "0.3.4"
     },
     "husky": {
-        "hooks": {}
+        "hooks": {
+            "pre-commit": "npm run lint:fix"
+        }
     },
     "alias": {
         "vue": "./node_modules/@vue/compat/dist/vue.esm-bundler.js",

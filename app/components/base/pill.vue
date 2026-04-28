@@ -6,20 +6,19 @@
     </div>
 </template>
 
-<script>
-export default {
-    name: 'Pill',
-    props: {
-        type: {
-            type: String,
-            required: true
-        },
-        animated: {
-            type: Boolean,
-            default: true
-        }
+<script setup>
+defineProps({
+    type: {
+        type: String,
+        required: true
+    },
+    animated: {
+        type: Boolean,
+        default: true
     }
-};
+});
+
+defineEmits(['click']);
 </script>
 
 <style lang="scss" scoped>

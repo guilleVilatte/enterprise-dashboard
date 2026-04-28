@@ -7,39 +7,40 @@
     </div>
 </template>
 
-<script>
-export default {
-    name: 'PreviousPeriodChip',
-    props: {
-        // eslint-disable-next-line vue/require-prop-types
-        value: {
-            required: true
-        },
-        inverseColor: {
-            type: Boolean,
-            default: false
-        }
+<script setup>
+import { computed } from 'vue';
+
+const props = defineProps({
+    // eslint-disable-next-line vue/require-prop-types
+    value: {
+        required: true
     },
-    computed: {
-        arrowColor() {
-            if (this.value === 0) return 'has-background-grey-dark';
-            return this.isGood ? 'has-background-success' : 'has-background-danger';
-        },
-        chipColor() {
-            if (this.value === 0) return 'is-grey';
-            return this.isGood > 0 ? 'is-success' : 'is-danger';
-        },
-        arrowValue() {
-            if (this.value === 0) return 'same';
-            return this.value > 0 ? 'arrow-up' : 'arrow-down';
-        },
-        isGood() {
-            let res = this.value > 0;
-            if (this.inverseColor) res = !res;
-            return res;
-        }
+    inverseColor: {
+        type: Boolean,
+        default: false
     }
-};
+});
+
+const isGood = computed(() => {
+    let res = props.value > 0;
+    if (props.inverseColor) res = !res;
+    return res;
+});
+
+const arrowColor = computed(() => {
+    if (props.value === 0) return 'has-background-grey-dark';
+    return isGood.value ? 'has-background-success' : 'has-background-danger';
+});
+
+const chipColor = computed(() => {
+    if (props.value === 0) return 'is-grey';
+    return isGood.value > 0 ? 'is-success' : 'is-danger';
+});
+
+const arrowValue = computed(() => {
+    if (props.value === 0) return 'same';
+    return props.value > 0 ? 'arrow-up' : 'arrow-down';
+});
 </script>
 
 <style lang="scss" scoped>

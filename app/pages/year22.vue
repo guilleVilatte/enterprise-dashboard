@@ -59,8 +59,10 @@
     </div>
 </template>
 
-<script>
-import { mapGetters, mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, onBeforeMount, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import BqiAPI from '../api/bqi_api';
 import UserApi from '../api/user_api';
@@ -74,109 +76,100 @@ import PAGE_NAMES from '../router/pages';
 
 const APP_REFERRER = 'yearly2022';
 
-function setYearly2022DefaultFilters(vm) {
-    const user = vm.$store.state.user.user;
-    const canHavePremiumMetrics = user.permissions(vm.$em.constants.USER_PERMISSIONS.canHavePremiumMetrics);
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
+const instance = getCurrentInstance();
+const em = instance?.proxy?.$em;
+
+const campaign = 'yearly2022';
+const showReport = ref(false);
+const user = computed(() => store.state.user.user);
+const yearly2022Batch = computed(() => store.getters['batch/yearly2022Batch']);
+const isBatchLoaded = computed(() => Boolean(yearly2022Batch.value));
+const enableShowReport = computed(() => yearly2022Batch.value?.status === BATCH_STATUS.done);
+const showReferralWidget = computed(() => showReport.value);
+const isTrial = computed(() => user.value.isTrial);
+
+function setYearly2022DefaultFilters() {
+    const canHavePremiumMetrics = user.value.permissions(em.constants.USER_PERMISSIONS.canHavePremiumMetrics);
     const availableMetrics = Object.keys(METRIC_TYPE.REPORT).reduce((acc, k) => {
         return Object.assign({}, acc, canHavePremiumMetrics || !METRIC_TYPE.REPORT[k].isPremium ? { [k]: METRIC_TYPE.REPORT[k] } : {});
     }, {});
-    vm.$store.dispatch('filter/changeFilters', {
-        page: vm.$route.path,
-        filters: { dateFilter: new DateFilter(vm.$route.meta.timestampFrom, vm.$route.meta.timestampTo) },
+    store.dispatch('filter/changeFilters', {
+        page: route.path,
+        filters: { dateFilter: new DateFilter(route.meta.timestampFrom, route.meta.timestampTo) },
         metrics: availableMetrics,
         appReferrer: APP_REFERRER
     });
 }
 
-export default {
-    name: 'YearlyReport2022',
-    components: { InviteFriendsPopup, Pill, ReportContent },
-    data() {
-        return {
-            campaign: 'yearly2022',
-            showReport: false
-        };
+watch(
+    enableShowReport,
+    (value) => {
+        if (value) {
+            waitForCampaignLoaded().then(() => {
+                if (route.name !== PAGE_NAMES.year22) router.replace({ name: PAGE_NAMES.year22 });
+                setYearly2022DefaultFilters();
+            });
+        } else if (route.name !== PAGE_NAMES.year22batch) router.replace({ name: PAGE_NAMES.year22batch });
     },
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapGetters('batch', ['yearly2022Batch']),
-        isBatchLoaded() {
-            return Boolean(this.yearly2022Batch);
-        },
-        enableShowReport() {
-            return this.yearly2022Batch?.status === BATCH_STATUS.done;
-        },
-        showReferralWidget() {
-            return this.showReport;
-        },
-        isTrial() {
-            return this.$store.state.user.user.isTrial;
-        }
-    },
-    watch: {
-        enableShowReport: {
-            handler() {
-                if (this.enableShowReport) {
-                    this.waitForCampaignLoaded().then(() => {
-                        if (this.$route.name !== PAGE_NAMES.year22) this.$router.replace({ name: PAGE_NAMES.year22 });
-                        setYearly2022DefaultFilters(this);
-                    });
-                } else if (this.$route.name !== PAGE_NAMES.year22batch) this.$router.replace({ name: PAGE_NAMES.year22batch });
-            },
-            immediate: true
-        }
-    },
-    async beforeMount() {
-        if (!this.yearly2022Batch) {
-            await UserApi.doYearly2022Batch();
-            while (!this.yearly2022Batch) {
-                // eslint-disable-next-line no-await-in-loop
-                await this.$store.dispatch('batch/fetchBatches');
-                // eslint-disable-next-line no-await-in-loop
-                await new Promise((res) => setTimeout(res, 5000));
-            }
-        }
-        this.$store.dispatch('batch/pollBatchProgress', { kind: BATCH_KINDS.yearly2022, timelapse: 5000 });
-        this.$store.dispatch('referral/fetchYearly2022Suggestions');
-    },
-    methods: {
-        getLoadingMessage(progressNumber) {
-            progressNumber = progressNumber.toFixed(0);
-            if (progressNumber <= 25) {
-                return 'Loading your data...';
-            } else if (progressNumber <= 50) {
-                return 'Please wait while we load your data...';
-            } else if (progressNumber <= 75) {
-                return 'Analyzing your email statistics...';
-            } else if (progressNumber < 100) {
-                return 'Ready to see your 2022 insights?';
-            }
-            return 'Your annual report is ready!';
-        },
-        triggerShowReport() {
-            this.$store.dispatch('referral/fetchYearly2022Suggestions');
-            this.showReport = !this.showReport;
-        },
-        async waitForCampaignLoaded() {
-            await new Promise((res) => setTimeout(res, 1000));
-            const metricToUse = 'totalEmailsSent';
-            const isReady = () => {
-                const meta = this.$router.match('/year22').meta;
-                return BqiAPI.doRequest(METRIC_TYPE.REPORT[metricToUse], { 'timestamp_from': meta.timestampFrom, 'timestamp_to': meta.timestampTo }, false, {
-                    'X-App-Referrer': APP_REFERRER
-                })
-                    .then(() => true)
-                    .catch(() => false);
-            };
+    { immediate: true }
+);
 
+onBeforeMount(async () => {
+    if (!yearly2022Batch.value) {
+        await UserApi.doYearly2022Batch();
+        while (!yearly2022Batch.value) {
             // eslint-disable-next-line no-await-in-loop
-            while (!(await isReady())) {
-                // eslint-disable-next-line no-await-in-loop
-                await new Promise((res) => setTimeout(res, 2000));
-            }
+            await store.dispatch('batch/fetchBatches');
+            // eslint-disable-next-line no-await-in-loop
+            await new Promise((res) => setTimeout(res, 5000));
         }
     }
-};
+    store.dispatch('batch/pollBatchProgress', { kind: BATCH_KINDS.yearly2022, timelapse: 5000 });
+    store.dispatch('referral/fetchYearly2022Suggestions');
+});
+
+function getLoadingMessage(progressNumber) {
+    progressNumber = progressNumber.toFixed(0);
+    if (progressNumber <= 25) {
+        return 'Loading your data...';
+    } else if (progressNumber <= 50) {
+        return 'Please wait while we load your data...';
+    } else if (progressNumber <= 75) {
+        return 'Analyzing your email statistics...';
+    } else if (progressNumber < 100) {
+        return 'Ready to see your 2022 insights?';
+    }
+    return 'Your annual report is ready!';
+}
+
+function triggerShowReport() {
+    store.dispatch('referral/fetchYearly2022Suggestions');
+    showReport.value = !showReport.value;
+}
+
+async function waitForCampaignLoaded() {
+    await new Promise((res) => setTimeout(res, 1000));
+    const metricToUse = 'totalEmailsSent';
+    const isReady = () => {
+        const meta = router.resolve('/year22').meta;
+        return BqiAPI.doRequest(METRIC_TYPE.REPORT[metricToUse], { timestamp_from: meta.timestampFrom, timestamp_to: meta.timestampTo }, false, {
+            'X-App-Referrer': APP_REFERRER
+        })
+            .then(() => true)
+            .catch(() => false);
+    };
+
+    // eslint-disable-next-line no-await-in-loop
+    while (!(await isReady())) {
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise((res) => setTimeout(res, 2000));
+    }
+}
+
+void campaign;
 </script>
 
 <style lang="scss" scoped>

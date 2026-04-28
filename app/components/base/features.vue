@@ -9,13 +9,11 @@
     </div>
 </template>
 
-<script>
-export default {
-    props: {
-        features: {
-            type: Array,
-            required: true
-        }
+<script setup>
+defineProps({
+    features: {
+        type: Array,
+        required: true
     }
-};
+});
 </script>

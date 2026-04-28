@@ -67,123 +67,119 @@
     </div>
 </template>
 
-<script>
+<script setup>
 import dayjs from 'dayjs';
+import { computed, ref } from 'vue';
 import ClickOutside from 'vue-click-outside';
-import { mapGetters, mapState } from 'vuex';
+import { useStore } from 'vuex';
 
 import Pill from './pill.vue';
+const vClickOutside = ClickOutside;
 
 /**
  * @enum {string}
  */
-const PILL_TYPES = {
+const PILL_TYPES = Object.freeze({
     basic: 'basic',
     trial: 'trial',
     trialTeam: 'trialTeam',
     premium: 'premium',
     teamManager: 'teamManager',
     teamMember: 'teamMember'
-};
+});
 
-export default {
-    name: 'ProductPill',
-    directives: { ClickOutside },
-    components: { Pill },
-    data() {
-        return {
-            showPopup: false,
-            PILL_TYPES
-        };
-    },
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapGetters('batch', ['onboardingBatch']),
-        ...mapGetters(['isMobileOrTablet']),
-        ...mapGetters('team', { teamMembers: 'getAllTeamMembers', firstTeam: 'firstTeam' }),
-        ...mapGetters('billing', ['daysLeft', 'subscriptionPeriodEnd']),
-        isTrial() {
-            return this.$store.state.user.user.isTrial;
-        },
-        isTeamMember() {
-            return this.$store.state.user.user.isTeamMember;
-        },
-        // eslint-disable-next-line complexity
-        pillType() {
-            const hasTeamMembers = this.$store.state.team?.teams?.[0]?.members?.length > 0;
-            const hasTeamInvitations = this.$store.state.team?.teams?.[0]?.invitations?.length > 0;
-            const isPremium = this.$store.state.billing.customer?.subscription?.currentPeriodEnd && this.$store.state.billing.customer.subscription.currentPeriodEnd > dayjs.utc().unix();
-            const isPremiumReferral = this.$store.state.referral.premiumTimestampEnd && this.$store.state.referral.premiumTimestampEnd > dayjs.utc().unix() * 1000;
+const store = useStore();
+const showPopup = ref(false);
 
-            if (this.isTrial && !this.isTeamMember) {
-                if (hasTeamMembers || hasTeamInvitations) return PILL_TYPES.trialTeam;
-                else return PILL_TYPES.trial;
-            } else if (hasTeamMembers || hasTeamInvitations) return PILL_TYPES.teamManager;
-            else if (this.isTeamMember) return PILL_TYPES.teamMember;
-            else if (isPremium || isPremiumReferral) return PILL_TYPES.premium;
-            else return PILL_TYPES.basic;
-        },
-        isOnboarding() {
-            return this.onboardingBatch && !this.onboardingBatch.isComplete();
-        },
-        hasAnimation() {
-            if (this.isOnboarding) return false;
-            else if (this.isMobileOrTablet) return false;
-            else if (![PILL_TYPES.basic, PILL_TYPES.teamManager, PILL_TYPES.trial, PILL_TYPES.trialTeam].includes(this.pillType)) return false;
-            else return true;
-        },
-        pillStyleType() {
-            if ([PILL_TYPES.teamManager, PILL_TYPES.teamMember].includes(this.pillType)) return 'team';
-            else return this.pillType;
-        },
-        pillText() {
-            return {
-                [PILL_TYPES.basic]: 'FREE',
-                [PILL_TYPES.trial]: 'PRO TRIAL',
-                [PILL_TYPES.trialTeam]: 'TEAMS TRIAL',
-                [PILL_TYPES.premium]: 'PRO',
-                [PILL_TYPES.teamManager]: `TEAMS (${this.teamMembers.length})`,
-                [PILL_TYPES.teamMember]: `TEAMS`
-            }[this.pillType];
-        },
-        teamMembersText() {
-            if (this.pillType === PILL_TYPES.teamManager || this.pillType === PILL_TYPES.trialTeam) return this.teamMembers.map((m) => m.email).join(', ');
-            else return null;
-        },
-        teamLeaderText() {
-            if (this.pillType === PILL_TYPES.teamManager || this.pillType === PILL_TYPES.trialTeam) return this.firstTeam.leader.email;
-            else return null;
-        },
-        canExpand() {
-            return this.pillType !== PILL_TYPES.teamMember && this.pillType !== PILL_TYPES.premium;
-        }
-    },
-    methods: {
-        setShowPopup(val) {
-            if (this.isMobileOrTablet || this.isOnboarding) return;
-            const newVal = [MouseEvent, PointerEvent].includes(val?.constructor) ? false : val;
-            if (this.canExpand) {
-                if (newVal) window.dataLayer.push({ event: 'openPillPopup' });
-                // Trick to avoid a much more complex logic to avoid v-click-outside issues
-                setTimeout(
-                    () => {
-                        this.showPopup = newVal;
-                    },
-                    val ? 1 : 0
-                );
-            }
-        },
-        ctaClick(event = null) {
-            let e = '';
-            if (!event) {
-                if (this.pillType === PILL_TYPES.basic) e = 'productPillBasicUpgrade';
-                else if (this.pillType === PILL_TYPES.teamManager) e = 'productPillTeamManagerManage';
-            } else e = event;
-            window.dataLayer.push({ event: e });
-            this.setShowPopup(false);
-        }
+const user = computed(() => store.state.user.user);
+const onboardingBatch = computed(() => store.getters['batch/onboardingBatch']);
+const isMobileOrTablet = computed(() => store.getters.isMobileOrTablet);
+const teamMembers = computed(() => store.getters['team/getAllTeamMembers']);
+const firstTeam = computed(() => store.getters['team/firstTeam']);
+const daysLeft = computed(() => store.getters['billing/daysLeft']);
+const subscriptionPeriodEnd = computed(() => store.getters['billing/subscriptionPeriodEnd']);
+
+const isTrial = computed(() => store.state.user.user.isTrial);
+const isTeamMember = computed(() => store.state.user.user.isTeamMember);
+
+// eslint-disable-next-line complexity
+const pillType = computed(() => {
+    const hasTeamMembers = store.state.team?.teams?.[0]?.members?.length > 0;
+    const hasTeamInvitations = store.state.team?.teams?.[0]?.invitations?.length > 0;
+    const isPremium = store.state.billing.customer?.subscription?.currentPeriodEnd && store.state.billing.customer.subscription.currentPeriodEnd > dayjs.utc().unix();
+    const isPremiumReferral = store.state.referral.premiumTimestampEnd && store.state.referral.premiumTimestampEnd > dayjs.utc().unix() * 1000;
+
+    if (isTrial.value && !isTeamMember.value) {
+        if (hasTeamMembers || hasTeamInvitations) return PILL_TYPES.trialTeam;
+        else return PILL_TYPES.trial;
+    } else if (hasTeamMembers || hasTeamInvitations) return PILL_TYPES.teamManager;
+    else if (isTeamMember.value) return PILL_TYPES.teamMember;
+    else if (isPremium || isPremiumReferral) return PILL_TYPES.premium;
+    else return PILL_TYPES.basic;
+});
+
+const isOnboarding = computed(() => onboardingBatch.value && !onboardingBatch.value.isComplete());
+
+const hasAnimation = computed(() => {
+    if (isOnboarding.value) return false;
+    else if (isMobileOrTablet.value) return false;
+    else if (![PILL_TYPES.basic, PILL_TYPES.teamManager, PILL_TYPES.trial, PILL_TYPES.trialTeam].includes(pillType.value)) return false;
+    else return true;
+});
+
+const pillStyleType = computed(() => {
+    if ([PILL_TYPES.teamManager, PILL_TYPES.teamMember].includes(pillType.value)) return 'team';
+    else return pillType.value;
+});
+
+const pillText = computed(
+    () =>
+        ({
+            [PILL_TYPES.basic]: 'FREE',
+            [PILL_TYPES.trial]: 'PRO TRIAL',
+            [PILL_TYPES.trialTeam]: 'TEAMS TRIAL',
+            [PILL_TYPES.premium]: 'PRO',
+            [PILL_TYPES.teamManager]: `TEAMS (${teamMembers.value.length})`,
+            [PILL_TYPES.teamMember]: `TEAMS`
+        })[pillType.value]
+);
+
+const teamMembersText = computed(() => {
+    if (pillType.value === PILL_TYPES.teamManager || pillType.value === PILL_TYPES.trialTeam) return teamMembers.value.map((m) => m.email).join(', ');
+    else return null;
+});
+
+const teamLeaderText = computed(() => {
+    if (pillType.value === PILL_TYPES.teamManager || pillType.value === PILL_TYPES.trialTeam) return firstTeam.value.leader.email;
+    else return null;
+});
+
+const canExpand = computed(() => pillType.value !== PILL_TYPES.teamMember && pillType.value !== PILL_TYPES.premium);
+
+function setShowPopup(val) {
+    if (isMobileOrTablet.value || isOnboarding.value) return;
+    const newVal = [MouseEvent, PointerEvent].includes(val?.constructor) ? false : val;
+    if (canExpand.value) {
+        if (newVal) window.dataLayer.push({ event: 'openPillPopup' });
+        // Trick to avoid a much more complex logic to avoid v-click-outside issues
+        setTimeout(
+            () => {
+                showPopup.value = newVal;
+            },
+            val ? 1 : 0
+        );
     }
-};
+}
+
+function ctaClick(event = null) {
+    let e = '';
+    if (!event) {
+        if (pillType.value === PILL_TYPES.basic) e = 'productPillBasicUpgrade';
+        else if (pillType.value === PILL_TYPES.teamManager) e = 'productPillTeamManagerManage';
+    } else e = event;
+    window.dataLayer.push({ event: e });
+    setShowPopup(false);
+}
 </script>
 
 <style lang="scss" scoped>

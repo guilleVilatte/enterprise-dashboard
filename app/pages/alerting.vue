@@ -65,8 +65,10 @@
     </div>
 </template>
 
-<script>
-import { mapGetters, mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import { BASE_METRICS, CustomMetric, getDuplicatedName } from '../api/parsers/alerting_parser';
 import CustomMetricsMenu from '../components/alerting/custom_metrics_menu.vue';
@@ -81,6 +83,13 @@ import FilterUtils from '../models/filters/filter_utils';
 import PAGE_NAMES from '../router/pages';
 import Log from '../utils/log';
 
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
+const instance = getCurrentInstance();
+const em = instance?.proxy?.$em;
+const bus = instance?.proxy?.$bus;
+
 const COMPONENTS = {
     metricSelector: 'metricSelector',
     metricName: 'metricName',
@@ -89,239 +98,234 @@ const COMPONENTS = {
     customMetricsMenu: 'customMetricsMenu'
 };
 
-export default {
-    name: 'Alerting',
-    components: {
-        CustomMetricsMenu,
-        Filters,
-        MetricSelector,
-        MetricName,
-        TeamMembers,
-        DeleteConfirmation,
-        Paywall
+const currentComponent = ref(null);
+const previousComponent = ref(null);
+const isNew = ref(true);
+const showDeleteModal = ref(false);
+const customMetric = ref(null);
+const showPaywall = ref(false);
+const metrics = [
+    {
+        name: 'Messages Received',
+        metric: BASE_METRICS.totalReceivedEmails.bqiName,
+        disabled: false,
+        new: false,
+        html:
+            // eslint-disable-next-line max-len
+            '<b>Keep track of your incoming emails.</b> This is where your workload comes in, and is often the best indication of how busy you are at any one time. Set alerts for when things are getting too much, or set yourself goals for reducing and unsubscribing.'
     },
-    data() {
-        return {
-            COMPONENTS,
-            EDIT_ACTIONS,
-            currentComponent: null,
-            previousComponent: null,
-            isNew: true,
-            showDeleteModal: false,
-            customMetric: null,
-            showPaywall: false,
-            metrics: [
-                {
-                    name: 'Messages Received',
-                    metric: BASE_METRICS.totalReceivedEmails.bqiName,
-                    disabled: false,
-                    new: false,
-                    html:
-                        // eslint-disable-next-line max-len
-                        '<b>Keep track of your incoming emails.</b> This is where your workload comes in, and is often the best indication of how busy you are at any one time. Set alerts for when things are getting too much, or set yourself goals for reducing and unsubscribing.'
-                },
-                {
-                    name: 'Messages Sent',
-                    metric: BASE_METRICS.totalSentEmails.bqiName,
-                    disabled: false,
-                    new: true,
-                    html:
-                        // eslint-disable-next-line max-len
-                        '<b>Measure your productivity.</b> Sent emails are a good indication of how many people you and your team are communicating with and of your outbound workload. Set alerts to make sure you’re keeping in touch with the right people, or that prospecting targets are being met.'
-                },
-                {
-                    name: 'Average Response Time',
-                    metric: BASE_METRICS.averageResponseTime.bqiName,
-                    disabled: false,
-                    new: true,
-                    html:
-                        // eslint-disable-next-line max-len
-                        '<b>Track your Average Response Times.</b> Understand how long you and your team take to reply to inbound emails, and if your workload is affecting your response time. Set alerts to be informed if replies are getting too slow, so you can take action and stay within your SLAs.'
-                }
-            ]
-        };
+    {
+        name: 'Messages Sent',
+        metric: BASE_METRICS.totalSentEmails.bqiName,
+        disabled: false,
+        new: true,
+        html:
+            // eslint-disable-next-line max-len
+            '<b>Measure your productivity.</b> Sent emails are a good indication of how many people you and your team are communicating with and of your outbound workload. Set alerts to make sure you’re keeping in touch with the right people, or that prospecting targets are being met.'
     },
-    computed: {
-        ...mapGetters('team', { teamMembers: 'getAllTeamMembers', firstTeam: 'firstTeam' }),
-        ...mapState('user', ['user']),
-        ...mapState('alerting', ['customMetrics']),
-        ...mapGetters(['isMobileOrTablet']),
-        isTeam() {
-            const isTeam = this.user.client.hasActiveSubscription && (this.firstTeam?.members.length !== 0 || this.firstTeam?.invitations.length !== 0);
-            return isTeam;
-        },
-        noCustomMetrics() {
-            return this.customMetrics.length === 0;
-        },
-        metricFilters() {
-            return (this.customMetric?.queryParams ? this.customMetric?.getParsedFilters() : null) ?? {};
-        },
-        teamParams() {
-            const usersIds = this.metricFilters.usersFilter?.value ?? [];
-            return this.teamMembers.filter((f) => usersIds.includes(f.googleUserId));
-        }
-    },
-    watch: {
-        currentComponent: {
-            handler() {
-                const step = COMPONENTS[this.currentComponent];
-                if (step) this.$router.push({ name: this.$route.name, params: this.$route.params, query: { step } });
-            },
-            immediate: true
-        },
-        customMetrics() {
-            if (this.customMetrics.length === 0) {
-                this.currentComponent = COMPONENTS.metricSelector;
-            }
-        }
-    },
-    beforeMount() {
-        this.$bus.on(this.$bus.events.alertingEditAction, this.editAction);
-        this.$bus.on(this.$bus.events.openAlertingMenu, this.openMenu);
-    },
-    beforeUnmount() {
-        this.$bus.off(this.$bus.events.alertingEditAction, this.editAction);
-        this.$bus.off(this.$bus.events.openAlertingMenu, this.openMenu);
-    },
-    mounted() {
-        if (this.user.permissions(this.$em.constants.USER_PERMISSIONS.canAlerting)) {
-            if (this.$route.params.action) {
-                this.resetCustomMetric();
-                this.editAction(this.$route.params);
-            } else {
-                if (this.noCustomMetrics) this.currentComponent = COMPONENTS.metricSelector;
-                else this.currentComponent = COMPONENTS.customMetricsMenu;
-                if (!this.user.permissions(this.$em.constants.USER_PERMISSIONS.canAlerting)) {
-                    this.$router.push({
-                        name: PAGE_NAMES.report
-                    });
-                }
-                this.resetCustomMetric();
-            }
-            if (!this.previousComponent) this.previousComponent = COMPONENTS.customMetricsMenu;
-        } else this.showPaywall = true;
-    },
-    methods: {
-        resetCustomMetric() {
-            this.customMetric = new CustomMetric({ id: null, name: null, baseMetric: '', queryParams: null, slug: null, modified: null });
-        },
-        onMetricSelected(metric) {
-            this.$set(this.customMetric, 'baseMetric', metric);
-            if (this.isNew) {
-                this.currentComponent = COMPONENTS.metricName;
-            } else this.saveAndGoToMetric();
-        },
-        onCustomName(name) {
-            this.$set(this.customMetric, 'name', name);
-            if (this.isNew) {
-                if (this.isTeam) this.currentComponent = COMPONENTS.teamMembers;
-                else this.currentComponent = COMPONENTS.filters;
-            } else this.saveAndGoToMetric();
-        },
-        onTeamMembers(teamMembers) {
-            const queryParams = {
-                ...(this.customMetric.queryParams ?? {}),
-                'user_ids': teamMembers.map((member) => member.googleUserId).join(',')
-            };
-            this.$set(this.customMetric, 'queryParams', queryParams);
-            if (this.isNew) {
-                this.currentComponent = COMPONENTS.filters;
-            } else this.saveAndGoToMetric();
-        },
-        onFilters(filters) {
-            const paramsTemp = [];
-            filters.forEach((f) => {
-                const [key, value] = f.bqiSerialize().split('=');
-                paramsTemp.push({ [key]: value });
-            });
-            const queryParams = FilterUtils.serializeParams(paramsTemp).reduce((acc, el) => Object.assign({}, acc, el), {});
-            // eslint-disable-next-line camelcase
-            if (this.customMetric?.queryParams?.user_ids) {
-                // eslint-disable-next-line camelcase
-                queryParams.user_ids = this.customMetric.queryParams.user_ids;
-            }
-            this.$set(this.customMetric, 'queryParams', queryParams);
-            this.saveAndGoToMetric();
-        },
-        saveMetric() {
-            return this.$store.dispatch('alerting/setCustomMetric', this.customMetric);
-        },
-        saveAndGoToMetric() {
-            this.saveMetric().then(() => {
-                let metric;
-                if (this.$route.params.customMetric) {
-                    metric = this.customMetrics.find((c) => c.id === this.$route.params.customMetric.id);
-                } else {
-                    metric = this.customMetrics.find((c) => c.name === this.customMetric.name);
-                }
-                this.resetCustomMetric();
-                if (metric) this.$router.push({ name: PAGE_NAMES.customMetric, params: { customMetric: metric.slug } });
-                else this.$router.push({ name: PAGE_NAMES.customMetrics });
-            });
-        },
-        onCreateNewMetric() {
-            this.resetCustomMetric();
-            this.isNew = true;
-            this.currentComponent = COMPONENTS.metricSelector;
-        },
-        onBackStep() {
-            if (this.$route.params.customMetric) {
-                this.$router.push({ name: PAGE_NAMES.customMetric, params: { customMetric: this.$route.params.customMetric.slug } });
-            } else {
-                this.currentComponent = this.previousComponent;
-            }
-        },
-        setPrevious(val) {
-            if (!this.isTeam && val === 'teamMembers') this.previousComponent = COMPONENTS.metricName;
-            else this.previousComponent = COMPONENTS[val];
-        },
-        capitalized(metricName) {
-            if (metricName === null) {
-                Log.error(new Error('Custom Metric should not be empty'), { customMetric: this.customMetric });
-                return null;
-            } else {
-                return metricName[0].toUpperCase() + metricName.slice(1);
-            }
-        },
-        editAction(menuOption) {
-            if (menuOption.action === this.EDIT_ACTIONS.create) {
-                this.onCreateNewMetric();
-            } else if (menuOption.action === this.EDIT_ACTIONS.duplicate) {
-                const duplicatedCustomMetric = { ...menuOption.customMetric };
-                delete duplicatedCustomMetric.id;
-                duplicatedCustomMetric.name = getDuplicatedName(duplicatedCustomMetric, this.customMetrics);
-                this.$store.dispatch('alerting/setCustomMetric', duplicatedCustomMetric);
-                this.previousComponent = COMPONENTS.customMetricsMenu;
-                this.currentComponent = COMPONENTS.customMetricsMenu;
-            } else if (menuOption.action === this.EDIT_ACTIONS.delete) {
-                this.showDeleteModal = true;
-                this.customMetric = menuOption.customMetric;
-            } else {
-                this.isNew = false;
-                this.customMetric = menuOption.customMetric;
-                this.previousComponent = COMPONENTS.customMetricsMenu;
-                this.currentComponent = COMPONENTS[menuOption.action];
-            }
-        },
-        onDeleteConfirm() {
-            this.$store.dispatch('alerting/deleteCustomMetric', this.customMetric);
-            this.resetCustomMetric();
-        },
-        closeDeleteConfirm() {
-            this.showDeleteModal = false;
-            this.openMenu();
-        },
-        onHelpCenter() {
-            window.dataLayer.push({
-                event: 'alertingHelpCenter'
-            });
-        },
-        openMenu() {
-            this.previousComponent = COMPONENTS.customMetricsMenu;
-            this.currentComponent = COMPONENTS.customMetricsMenu;
-        }
+    {
+        name: 'Average Response Time',
+        metric: BASE_METRICS.averageResponseTime.bqiName,
+        disabled: false,
+        new: true,
+        html:
+            // eslint-disable-next-line max-len
+            '<b>Track your Average Response Times.</b> Understand how long you and your team take to reply to inbound emails, and if your workload is affecting your response time. Set alerts to be informed if replies are getting too slow, so you can take action and stay within your SLAs.'
     }
-};
+];
+
+const teamMembers = computed(() => store.getters['team/getAllTeamMembers']);
+const firstTeam = computed(() => store.getters['team/firstTeam']);
+const user = computed(() => store.state.user.user);
+const customMetrics = computed(() => store.state.alerting.customMetrics);
+const isMobileOrTablet = computed(() => store.getters.isMobileOrTablet);
+const isTeam = computed(() => user.value.client.hasActiveSubscription && (firstTeam.value?.members.length !== 0 || firstTeam.value?.invitations.length !== 0));
+const noCustomMetrics = computed(() => customMetrics.value.length === 0);
+const metricFilters = computed(() => (customMetric.value?.queryParams ? customMetric.value?.getParsedFilters() : null) ?? {});
+const teamParams = computed(() => {
+    const usersIds = metricFilters.value.usersFilter?.value ?? [];
+    return teamMembers.value.filter((f) => usersIds.includes(f.googleUserId));
+});
+
+watch(
+    currentComponent,
+    () => {
+        const step = COMPONENTS[currentComponent.value];
+        if (step) router.push({ name: route.name, params: route.params, query: { step } });
+    },
+    { immediate: true }
+);
+
+watch(customMetrics, () => {
+    if (customMetrics.value.length === 0) {
+        currentComponent.value = COMPONENTS.metricSelector;
+    }
+});
+
+onBeforeMount(() => {
+    bus.on(bus.events.alertingEditAction, editAction);
+    bus.on(bus.events.openAlertingMenu, openMenu);
+});
+
+onBeforeUnmount(() => {
+    bus.off(bus.events.alertingEditAction, editAction);
+    bus.off(bus.events.openAlertingMenu, openMenu);
+});
+
+onMounted(() => {
+    if (user.value.permissions(em.constants.USER_PERMISSIONS.canAlerting)) {
+        if (route.params.action) {
+            resetCustomMetric();
+            editAction(route.params);
+        } else {
+            if (noCustomMetrics.value) currentComponent.value = COMPONENTS.metricSelector;
+            else currentComponent.value = COMPONENTS.customMetricsMenu;
+            if (!user.value.permissions(em.constants.USER_PERMISSIONS.canAlerting)) {
+                router.push({
+                    name: PAGE_NAMES.report
+                });
+            }
+            resetCustomMetric();
+        }
+        if (!previousComponent.value) previousComponent.value = COMPONENTS.customMetricsMenu;
+    } else showPaywall.value = true;
+});
+
+function resetCustomMetric() {
+    customMetric.value = new CustomMetric({ id: null, name: null, baseMetric: '', queryParams: null, slug: null, modified: null });
+}
+
+function onMetricSelected(metric) {
+    customMetric.value.baseMetric = metric;
+    if (isNew.value) {
+        currentComponent.value = COMPONENTS.metricName;
+    } else saveAndGoToMetric();
+}
+
+function onCustomName(name) {
+    customMetric.value.name = name;
+    if (isNew.value) {
+        if (isTeam.value) currentComponent.value = COMPONENTS.teamMembers;
+        else currentComponent.value = COMPONENTS.filters;
+    } else saveAndGoToMetric();
+}
+
+function onTeamMembers(nextTeamMembers) {
+    const queryParams = {
+        ...(customMetric.value.queryParams ?? {}),
+        user_ids: nextTeamMembers.map((member) => member.googleUserId).join(',')
+    };
+    customMetric.value.queryParams = queryParams;
+    if (isNew.value) {
+        currentComponent.value = COMPONENTS.filters;
+    } else saveAndGoToMetric();
+}
+
+function onFilters(filters) {
+    const paramsTemp = [];
+    filters.forEach((f) => {
+        const [key, value] = f.bqiSerialize().split('=');
+        paramsTemp.push({ [key]: value });
+    });
+    const queryParams = FilterUtils.serializeParams(paramsTemp).reduce((acc, el) => Object.assign({}, acc, el), {});
+    // eslint-disable-next-line camelcase
+    if (customMetric.value?.queryParams?.user_ids) {
+        // eslint-disable-next-line camelcase
+        queryParams.user_ids = customMetric.value.queryParams.user_ids;
+    }
+    customMetric.value.queryParams = queryParams;
+    saveAndGoToMetric();
+}
+
+function saveMetric() {
+    return store.dispatch('alerting/setCustomMetric', customMetric.value);
+}
+
+function saveAndGoToMetric() {
+    saveMetric().then(() => {
+        let metric;
+        if (route.params.customMetric) {
+            metric = customMetrics.value.find((c) => c.id === route.params.customMetric.id);
+        } else {
+            metric = customMetrics.value.find((c) => c.name === customMetric.value.name);
+        }
+        resetCustomMetric();
+        if (metric) router.push({ name: PAGE_NAMES.customMetric, params: { customMetric: metric.slug } });
+        else router.push({ name: PAGE_NAMES.customMetrics });
+    });
+}
+
+function onCreateNewMetric() {
+    resetCustomMetric();
+    isNew.value = true;
+    currentComponent.value = COMPONENTS.metricSelector;
+}
+
+function onBackStep() {
+    if (route.params.customMetric) {
+        router.push({ name: PAGE_NAMES.customMetric, params: { customMetric: route.params.customMetric.slug } });
+    } else {
+        currentComponent.value = previousComponent.value;
+    }
+}
+
+function setPrevious(val) {
+    if (!isTeam.value && val === 'teamMembers') previousComponent.value = COMPONENTS.metricName;
+    else previousComponent.value = COMPONENTS[val];
+}
+
+function capitalized(metricName) {
+    if (metricName === null) {
+        Log.error(new Error('Custom Metric should not be empty'), { customMetric: customMetric.value });
+        return null;
+    } else {
+        return metricName[0].toUpperCase() + metricName.slice(1);
+    }
+}
+
+function editAction(menuOption) {
+    if (menuOption.action === EDIT_ACTIONS.create) {
+        onCreateNewMetric();
+    } else if (menuOption.action === EDIT_ACTIONS.duplicate) {
+        const duplicatedCustomMetric = { ...menuOption.customMetric };
+        delete duplicatedCustomMetric.id;
+        duplicatedCustomMetric.name = getDuplicatedName(duplicatedCustomMetric, customMetrics.value);
+        store.dispatch('alerting/setCustomMetric', duplicatedCustomMetric);
+        previousComponent.value = COMPONENTS.customMetricsMenu;
+        currentComponent.value = COMPONENTS.customMetricsMenu;
+    } else if (menuOption.action === EDIT_ACTIONS.delete) {
+        showDeleteModal.value = true;
+        customMetric.value = menuOption.customMetric;
+    } else {
+        isNew.value = false;
+        customMetric.value = menuOption.customMetric;
+        previousComponent.value = COMPONENTS.customMetricsMenu;
+        currentComponent.value = COMPONENTS[menuOption.action];
+    }
+}
+
+function onDeleteConfirm() {
+    store.dispatch('alerting/deleteCustomMetric', customMetric.value);
+    resetCustomMetric();
+}
+
+function closeDeleteConfirm() {
+    showDeleteModal.value = false;
+    openMenu();
+}
+
+function onHelpCenter() {
+    window.dataLayer.push({
+        event: 'alertingHelpCenter'
+    });
+}
+
+function openMenu() {
+    previousComponent.value = COMPONENTS.customMetricsMenu;
+    currentComponent.value = COMPONENTS.customMetricsMenu;
+}
+
+void TeamMembers;
 </script>
 
 <style lang="scss" scoped>

@@ -119,124 +119,107 @@
     </nav>
 </template>
 
-<script>
-import { mapGetters, mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import { PAGE_PATHS } from '../../constants/em';
 import { BATCH_STATUS } from '../../models/batch';
 import PAGE_NAMES from '../../router/pages';
 import modalsEnum from '../../utils/modals_enum';
 
-export default {
-    name: 'MainMenu',
-    data() {
-        return {
-            isYearlyReportPopupCloseButtonClicked: false,
-            isCustomMetricsCloseButtonClicked: false
-        };
-    },
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapState('alerting', ['customMetrics']),
-        ...mapState('billing', ['customer', 'isPro']),
-        ...mapGetters('filter', ['pathToFilteredPath']),
-        ...mapGetters(['isMobileOrTablet']),
-        ...mapGetters('batch', ['yearly2022Batch', 'onboardingBatch', 'premiumBatch']),
-        ...mapGetters('user', ['isTeam']),
-        ...mapGetters('billing', ['isPro']),
-        canSeeMyTeam() {
-            return this.user.permissions(this.$em.constants.USER_PERMISSIONS.canSeeMyTeam);
-        },
-        // eslint-disable-next-line complexity
-        reportDefault() {
-            if (this.isPro || this.isTeam || this.user.isTrial || this.user.isTeamMember) return this.$em.constants.PAGE_PATHS.custom;
-            else return this.$em.constants.PAGE_PATHS.monthly;
-        },
-        canMyAccountBilling() {
-            return this.user.permissions(this.$em.constants.USER_PERMISSIONS.canMyAccountBilling);
-        },
-        canReferralProgram() {
-            return this.user.permissions(this.$em.constants.USER_PERMISSIONS.canReferralProgram);
-        },
-        canAlerting() {
-            return this.user.permissions(this.$em.constants.USER_PERMISSIONS.canAlerting);
-        },
-        showDelegatedAcounts() {
-            return !this.isMobileOrTablet && this.$waffle.switch_is_active('delegated_inboxes');
-        },
-        showGoPremium() {
-            return (!this.user.client.hasActiveSubscription && !this.user.isTeamMember) || this.user.isTrial;
-        },
-        showMyAccount() {
-            const hasSubscription = this.customer?.subscription?.id;
-            return this.canMyAccountBilling && !this.user.isTrial && hasSubscription;
-        },
-        isYearlyReportPopupVisible() {
-            return (
-                !this.isMobileOrTablet &&
-                this.onboardingBatch &&
-                !this.yearly2022Batch &&
-                !this.isYearlyReportPopupCloseButtonClicked &&
-                ![PAGE_NAMES.year22, PAGE_NAMES.year22batch].includes(this.$route.name)
-            );
-        },
-        isCustomMetricPopupVisible() {
-            return (
-                this.premiumBatch?.status === BATCH_STATUS.done &&
-                !this.customMetrics.length > 0 &&
-                !this.isMobileOrTablet &&
-                !this.isCustomMetricsCloseButtonClicked &&
-                !PAGE_NAMES.customMetrics.includes(this.$route.name)
-            );
-        },
-        showLabels() {
-            return !this.$waffle.switch_is_active('yearly_report_2022') || (!this.isMobileOrTablet && this.$waffle.switch_is_active('yearly_report_2022'));
-        },
-        isCustomMetricMenuActive() {
-            return [PAGE_NAMES.customMetrics, PAGE_NAMES.customMetric].includes(this.$route.name);
-        }
-    },
-    methods: {
-        showBaitModal() {
-            window.dataLayer.push({
-                event: 'delegatedModalOpen'
-            });
-            this.$bus.emit(this.$bus.events.showModal, modalsEnum.enterpriseBait, { isLarge: true });
-        },
-        hideYearlyReportPopup() {
-            this.isYearlyReportPopupCloseButtonClicked = true;
-        },
-        hideCustomMetricsPopup() {
-            this.isCustomMetricsCloseButtonClicked = true;
-        },
-        goToYearly2022Report() {
-            if (this.yearly2022Batch?.status === BATCH_STATUS.done) {
-                this.$router.push({ name: PAGE_NAMES.year22 });
-            } else {
-                this.$router.push({ name: PAGE_NAMES.year22batch });
-            }
-        },
-        onAnnualMenuItemClick() {
-            this.goToYearly2022Report();
-            window.dataLayer.push({
-                event: 'anualMenuItemClick'
-            });
-        },
-        // TODO: I've changed this function to have the same name as the text of the button. Should I also change the event?
-        onSeeMyReportClick() {
-            this.goToYearly2022Report();
-            window.dataLayer.push({
-                event: 'discoverDataClick'
-            });
-        },
-        onCustomMetricsItemClick() {
-            this.isCustomMetricsCloseButtonClicked = true;
-            if (this.$route.path === PAGE_PATHS.customMetrics) {
-                this.$bus.emit(this.$bus.events.openAlertingMenu);
-            } else this.$router.push({ name: PAGE_NAMES.customMetrics });
-        }
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
+const instance = getCurrentInstance();
+const em = instance?.proxy?.$em;
+const waffle = instance?.proxy?.$waffle;
+const bus = instance?.proxy?.$bus;
+
+const isYearlyReportPopupCloseButtonClicked = ref(false);
+const isCustomMetricsCloseButtonClicked = ref(false);
+
+const user = computed(() => store.state.user.user);
+const customer = computed(() => store.state.billing.customer);
+const isPro = computed(() => store.getters['billing/isPro']);
+const pathToFilteredPath = computed(() => store.getters['filter/pathToFilteredPath']);
+const isMobileOrTablet = computed(() => store.getters.isMobileOrTablet);
+const yearly2022Batch = computed(() => store.getters['batch/yearly2022Batch']);
+const onboardingBatch = computed(() => store.getters['batch/onboardingBatch']);
+const isTeam = computed(() => store.getters['user/isTeam']);
+
+const canSeeMyTeam = computed(() => user.value.permissions(em.constants.USER_PERMISSIONS.canSeeMyTeam));
+
+// eslint-disable-next-line complexity
+const reportDefault = computed(() => {
+    if (isPro.value || isTeam.value || user.value.isTrial || user.value.isTeamMember) return em.constants.PAGE_PATHS.custom;
+    else return em.constants.PAGE_PATHS.monthly;
+});
+
+const canMyAccountBilling = computed(() => user.value.permissions(em.constants.USER_PERMISSIONS.canMyAccountBilling));
+const canReferralProgram = computed(() => user.value.permissions(em.constants.USER_PERMISSIONS.canReferralProgram));
+
+const showDelegatedAcounts = computed(() => !isMobileOrTablet.value && waffle.switch_is_active('delegated_inboxes'));
+const showGoPremium = computed(() => (!user.value.client.hasActiveSubscription && !user.value.isTeamMember) || user.value.isTrial);
+
+const showMyAccount = computed(() => {
+    const hasSubscription = customer.value?.subscription?.id;
+    return canMyAccountBilling.value && !user.value.isTrial && hasSubscription;
+});
+
+const isYearlyReportPopupVisible = computed(
+    () =>
+        !isMobileOrTablet.value && onboardingBatch.value && !yearly2022Batch.value && !isYearlyReportPopupCloseButtonClicked.value && ![PAGE_NAMES.year22, PAGE_NAMES.year22batch].includes(route.name)
+);
+
+const showLabels = computed(() => !waffle.switch_is_active('yearly_report_2022') || (!isMobileOrTablet.value && waffle.switch_is_active('yearly_report_2022')));
+const isCustomMetricMenuActive = computed(() => [PAGE_NAMES.customMetrics, PAGE_NAMES.customMetric].includes(route.name));
+
+function showBaitModal() {
+    window.dataLayer.push({
+        event: 'delegatedModalOpen'
+    });
+    bus.emit(bus.events.showModal, modalsEnum.enterpriseBait, { isLarge: true });
+}
+
+function hideYearlyReportPopup() {
+    isYearlyReportPopupCloseButtonClicked.value = true;
+}
+
+function hideCustomMetricsPopup() {
+    isCustomMetricsCloseButtonClicked.value = true;
+}
+
+function goToYearly2022Report() {
+    if (yearly2022Batch.value?.status === BATCH_STATUS.done) {
+        router.push({ name: PAGE_NAMES.year22 });
+    } else {
+        router.push({ name: PAGE_NAMES.year22batch });
     }
-};
+}
+
+function onAnnualMenuItemClick() {
+    goToYearly2022Report();
+    window.dataLayer.push({
+        event: 'anualMenuItemClick'
+    });
+}
+
+// TODO: I've changed this function to have the same name as the text of the button. Should I also change the event?
+function onSeeMyReportClick() {
+    goToYearly2022Report();
+    window.dataLayer.push({
+        event: 'discoverDataClick'
+    });
+}
+
+function onCustomMetricsItemClick() {
+    isCustomMetricsCloseButtonClicked.value = true;
+    if (route.path === PAGE_PATHS.customMetrics) {
+        bus.emit(bus.events.openAlertingMenu);
+    } else router.push({ name: PAGE_NAMES.customMetrics });
+}
 </script>
 
 <style lang="scss" scoped>

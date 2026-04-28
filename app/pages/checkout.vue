@@ -93,8 +93,10 @@
     </div>
 </template>
 
-<script>
-import { mapGetters, mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, onBeforeMount, ref, watch } from 'vue';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import TestimonialsCarousel from '../components/base/testimonials_carousel';
 import CheckoutCart from '../components/checkout/checkout_cart.vue';
@@ -111,124 +113,118 @@ const STEP = {
 };
 
 /* eslint-disable complexity */
-function handleUrlChange(to, from, next, vm) {
-    vm.discountCode = to.query.discountCode || vm.discountCode;
-    const user = vm.$store.state.user.user;
-    if (user.isTrial) {
-        next();
-    } else if (user.client.hasActiveSubscription) {
-        next({ name: PAGE_NAMES.account });
-    } else if (user.isTeamMember) {
-        next({ name: PAGE_NAMES.report });
-    } else if ((STEP[to.params.step] > 1 && !vm.productName) || (STEP[to.params.step] > 1 && vm.productName === 'Team' && vm.emails.length === 0)) {
-        next({
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
+const instance = getCurrentInstance();
+const waffle = instance?.proxy?.$waffle;
+
+const currentStep = ref(2);
+const currentPlan = ref(STRIPE_PLANS[DEFAULT_STRIPE_PLAN]);
+const productName = ref(null);
+const emails = ref([]);
+const errorMessage = ref('');
+const discountCode = ref('');
+const couponError = ref('');
+const coupon = ref({});
+const couponDefaultPlan = ref(null);
+const defaultPaymentPlan = ref(null);
+
+const user = computed(() => store.state.user.user);
+const isMobileOrTablet = computed(() => store.getters.isMobileOrTablet);
+const isTeam = computed(() => store.getters['user/isTeam']);
+const isTeamTrial = computed(() => user.value.isTrial && isTeam.value);
+const showDiscountCode = computed(() => {
+    if (waffle.switch_is_active('always_show_discount_code')) return true;
+    else return discountCode.value;
+});
+
+function handleUrlChange(to) {
+    discountCode.value = to.query.discountCode || discountCode.value;
+    const currentUser = store.state.user.user;
+    if (currentUser.isTrial) {
+        return true;
+    } else if (currentUser.client.hasActiveSubscription) {
+        return { name: PAGE_NAMES.account };
+    } else if (currentUser.isTeamMember) {
+        return { name: PAGE_NAMES.report };
+    } else if ((STEP[to.params.step] > 1 && !productName.value) || (STEP[to.params.step] > 1 && productName.value === 'Team' && emails.value.length === 0)) {
+        return {
             name: to.name,
             params: {
                 step: 'select-product'
             }
-        });
+        };
     } else {
-        next();
+        return true;
     }
 }
 /* eslint-enable complexity */
 
-export default {
-    name: 'Checkout',
-    components: {
-        CheckoutCart,
-        DiscountCode,
-        SelectProduct,
-        StripeCard,
-        TestimonialsCarousel
+watch(
+    couponDefaultPlan,
+    (val) => {
+        if (val) defaultPaymentPlan.value = Object.assign({}, couponDefaultPlan.value, val);
     },
-    beforeRouteEnter(to, from, next) {
-        next((vm) => {
-            handleUrlChange(to, from, next, vm);
+    { immediate: true }
+);
+
+onBeforeMount(() => {
+    if (route.query.kind === 'team' || isTeamTrial.value) productName.value = 'Team';
+    else productName.value = 'Pro';
+
+    const result = handleUrlChange(route);
+    if (result !== true) router.replace(result);
+});
+
+onBeforeRouteUpdate((to) => handleUrlChange(to));
+
+function onProductSelect(product) {
+    productName.value = product;
+}
+
+function onEmailsUpdate(nextEmails) {
+    emails.value = nextEmails.slice(0);
+}
+
+function onPressContinue() {
+    window.dataLayer.push({
+        event: 'checkoutSelectProduct',
+        eventMetadata: { tier: productName.value }
+    });
+    if (isMobileOrTablet.value) {
+        router.push({
+            name: route.name,
+            params: {
+                step: 'confirm'
+            }
         });
-    },
-    beforeRouteUpdate(to, from, next) {
-        handleUrlChange(to, from, next, this);
-    },
-    data() {
-        return {
-            currentStep: 2,
-            currentPlan: STRIPE_PLANS[DEFAULT_STRIPE_PLAN],
-            productName: null,
-            emails: [],
-            STEP: STEP,
-            errorMessage: '',
-            PAGE_NAMES,
-            discountCode: '',
-            couponError: '',
-            coupon: {},
-            couponDefaultPlan: null,
-            defaultPaymentPlan: null
-        };
-    },
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapGetters([['isMobileOrTablet']]),
-        ...mapGetters('user', ['isTeam']),
-        isTeamTrial() {
-            return this.user.isTrial && this.isTeam;
-        },
-        showDiscountCode() {
-            if (this.$waffle.switch_is_active('always_show_discount_code')) return true;
-            else return this.discountCode;
-        }
-    },
-    watch: {
-        couponDefaultPlan: {
-            immediate: true,
-            handler(val) {
-                if (val) this.defaultPaymentPlan = Object.assign({}, this.couponDefaultPlan, val);
+    } else {
+        router.push({
+            name: route.name,
+            params: {
+                step: 'pay'
             }
-        }
-    },
-    beforeMount() {
-        if (this.$route.query.kind === 'team' || this.isTeamTrial) this.productName = 'Team';
-        else this.productName = 'Pro';
-    },
-    methods: {
-        onProductSelect(product) {
-            this.productName = product;
-        },
-        onEmailsUpdate(emails) {
-            this.emails = emails.slice(0);
-        },
-        onPressContinue() {
-            window.dataLayer.push({
-                event: 'checkoutSelectProduct',
-                eventMetadata: { tier: this.productName }
-            });
-            if (this.isMobileOrTablet) {
-                this.$router.push({
-                    name: this.$route.name,
-                    params: {
-                        step: 'confirm'
-                    }
-                });
-            } else {
-                this.$router.push({
-                    name: this.$route.name,
-                    params: {
-                        step: 'pay'
-                    }
-                });
-            }
-        },
-        onBillingPlan(plan) {
-            this.currentPlan = plan;
-        },
-        applyDiscount(coupon) {
-            this.coupon = coupon;
-        },
-        setDefaultPayment(val) {
-            if (val) this.couponDefaultPlan = Object.assign({}, this.couponDefaultPlan, val);
-        }
+        });
     }
-};
+}
+
+function onBillingPlan(plan) {
+    currentPlan.value = plan;
+}
+
+function applyDiscount(nextCoupon) {
+    coupon.value = nextCoupon;
+}
+
+function setDefaultPayment(val) {
+    if (val) couponDefaultPlan.value = Object.assign({}, couponDefaultPlan.value, val);
+}
+
+void currentStep.value;
+void couponError.value;
+void PAGE_NAMES;
+void DiscountCode;
 </script>
 
 <style lang="scss" scoped>

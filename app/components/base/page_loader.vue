@@ -9,13 +9,8 @@
     </div>
 </template>
 
-<script>
+<script setup>
 import Spinner from './spinner.vue';
-
-export default {
-    name: 'PageLoader',
-    components: { Spinner }
-};
 </script>
 
 <style lang="scss" scoped>

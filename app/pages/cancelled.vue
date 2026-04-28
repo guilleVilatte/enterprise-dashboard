@@ -18,14 +18,12 @@
     </section>
 </template>
 
-<script>
-import { mapGetters, mapState } from 'vuex';
+<script setup>
+import { computed } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-    name: 'Cancelled',
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapGetters('billing', ['subscriptionPeriodEnd'])
-    }
-};
+const store = useStore();
+
+const user = computed(() => store.state.user.user);
+const subscriptionPeriodEnd = computed(() => store.getters['billing/subscriptionPeriodEnd']);
 </script>

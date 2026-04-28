@@ -25,143 +25,147 @@
     </div>
 </template>
 
-<script>
+<script setup>
 import dayjs from 'dayjs';
-import { mapGetters, mapState } from 'vuex';
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useStore } from 'vuex';
 
 import DYNAMIC_TEXT from '../../utils/dynamic_topbar.js';
 const DEFAULT_TOPBAR = 'enterprise';
 
-export default {
-    name: 'TopBarNotification',
-    data() {
-        return {
-            selected: 0,
-            usecases: null,
-            dynamicData: { industry: null, country: null, name: null, preAction: null, postAction: null, usecase: null },
-            isDynamic: false,
-            interval: null
-        };
-    },
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapGetters('referral', ['isPremiumReferral']),
-        daysSinceRegistration() {
-            const userCreatedTs = dayjs.unix(this.user.created);
-            return dayjs.utc().diff(userCreatedTs) / 1000 / 3600 / 24;
-        },
-        hideEnterprise() {
-            return !this.user.permissions(this.$em.constants.USER_PERMISSIONS.canMyAccountBilling) && !this.user.isTeamMember && !this.user.isTrial && !this.isPremiumReferral;
-        },
-        selectedTopBar() {
-            if (this.hideEnterprise) {
-                if (this.daysSinceRegistration < 5) {
-                    return 'newUsers0to4days';
-                } else if (this.daysSinceRegistration >= 5 && this.daysSinceRegistration < 7) {
-                    return 'newUsers5to7days';
-                } else {
-                    this.setDynamicInterval();
-                    return DEFAULT_TOPBAR;
-                }
-            } else {
-                this.unsetDynamicinterval();
-                return DEFAULT_TOPBAR;
-            }
-        },
-        discountDaysRemaining() {
-            return Math.ceil(7 - this.daysSinceRegistration);
-        },
-        topBar() {
-            const staticBars = {
-                enterprise: {
-                    text: "Secure. <b>Purpose-built for Enterprise.</b> Make data-driven decisions on your company's email",
-                    buttonText: 'Request a Demo',
-                    link: 'https://emailmeter.com/enterprise?utm_source=product&utm_medium=secure&utm_campaign=topbar',
-                    bgClass: 'has-background-enterprise'
-                },
-                covid19: {
-                    text: '<b>How did COVID-19 affect your email habits?</b> Find out with our free #WFHreport',
-                    buttonText: 'Show me my #WFHreport',
-                    link: 'https://wfh.emailmeter.com/',
-                    bgClass: 'has-background-purple-covid'
-                },
-                newUsers0to4days: {
-                    text: `Welcome aboard! You have <b>${this.discountDaysRemaining} days left</b> to unlock all our Pro features with a 50% discount 🎉⌛`,
-                    buttonText: 'Activate Discount',
-                    link: 'https://secure.emailmeter.com/get-premium/select-product?discountCode=WELCOMETOEM50',
-                    bgClass: 'has-background-blue-discount'
-                },
-                newUsers5to7days: {
-                    text: `You’ve got <b>${this.discountDaysRemaining} day${this.discountDaysRemaining === 1 ? '' : 's'} left</b> to claim your 50% discount on Pro ⌛`,
-                    buttonText: 'Claim Now',
-                    link: 'https://secure.emailmeter.com/get-premium/select-product?discountCode=WELCOMETOEM50',
-                    bgClass: 'has-background-blue-discount'
-                }
-            };
-            return staticBars[this.selectedTopBar];
-        },
-        dynamicText() {
-            if (this.isDynamic) {
-                if (Math.random() < 0.5) {
-                    return `<p>${this.dynamicData.preAction} ${this.dynamicData.name} (${this.dynamicData.country[0].toUpperCase() + this.dynamicData.country.slice(1)}, ${
-                        this.dynamicData.industry
-                    }) <b>${this.dynamicData.usecase}</b></p>`;
-                } else {
-                    return `<p>${this.dynamicData.name} (${this.dynamicData.country[0].toUpperCase() + this.dynamicData.country.slice(1)}, ${this.dynamicData.industry}) ${
-                        this.dynamicData.postAction
-                    } <b>${this.dynamicData.usecase}</b></p>`;
-                }
-            } else return null;
+const emit = defineEmits(['top-bar-scroll']);
+const store = useStore();
+const instance = getCurrentInstance();
+const em = instance?.proxy?.$em;
+
+const dynamicData = ref({ industry: null, country: null, name: null, preAction: null, postAction: null, usecase: null });
+const isDynamic = ref(false);
+const interval = ref(null);
+
+const user = computed(() => store.state.user.user);
+const isPremiumReferral = computed(() => store.getters['referral/isPremiumReferral']);
+
+const daysSinceRegistration = computed(() => {
+    const userCreatedTs = dayjs.unix(user.value.created);
+    return dayjs.utc().diff(userCreatedTs) / 1000 / 3600 / 24;
+});
+
+const hideEnterprise = computed(() => !user.value.permissions(em.constants.USER_PERMISSIONS.canMyAccountBilling) && !user.value.isTeamMember && !user.value.isTrial && !isPremiumReferral.value);
+
+function setDynamicInterval() {
+    isDynamic.value = true;
+    changeText();
+    interval.value = setInterval(() => {
+        changeText();
+    }, 60000);
+}
+
+function unsetDynamicinterval() {
+    isDynamic.value = false;
+    clearInterval(interval.value);
+}
+
+const selectedTopBar = computed(() => {
+    if (hideEnterprise.value) {
+        if (daysSinceRegistration.value < 5) {
+            return 'newUsers0to4days';
+        } else if (daysSinceRegistration.value >= 5 && daysSinceRegistration.value < 7) {
+            return 'newUsers5to7days';
+        } else {
+            setDynamicInterval();
+            return DEFAULT_TOPBAR;
         }
-    },
-    created() {
-        setTimeout(() => {
-            this.$emit('top-bar-scroll', false);
-        }, 300);
-        window.addEventListener('scroll', this.handleScroll);
-    },
-    unmounted() {
-        window.removeEventListener('scroll', this.handleScroll);
-    },
-    methods: {
-        setDynamicInterval() {
-            this.isDynamic = true;
-            this.changeText();
-            this.interval = setInterval(() => {
-                this.changeText();
-            }, 60000);
+    } else {
+        unsetDynamicinterval();
+        return DEFAULT_TOPBAR;
+    }
+});
+
+const discountDaysRemaining = computed(() => Math.ceil(7 - daysSinceRegistration.value));
+
+const topBar = computed(() => {
+    const staticBars = {
+        enterprise: {
+            text: "Secure. <b>Purpose-built for Enterprise.</b> Make data-driven decisions on your company's email",
+            buttonText: 'Request a Demo',
+            link: 'https://emailmeter.com/enterprise?utm_source=product&utm_medium=secure&utm_campaign=topbar',
+            bgClass: 'has-background-enterprise'
         },
-        unsetDynamicinterval() {
-            this.isDynamic = false;
-            clearInterval(this.interval);
+        covid19: {
+            text: '<b>How did COVID-19 affect your email habits?</b> Find out with our free #WFHreport',
+            buttonText: 'Show me my #WFHreport',
+            link: 'https://wfh.emailmeter.com/',
+            bgClass: 'has-background-purple-covid'
         },
-        changeText() {
-            for (const key of Object.keys(this.dynamicData)) {
-                if (key !== 'name') {
-                    this.dynamicData[key] = this.getRandomItem(DYNAMIC_TEXT[key]);
-                } else {
-                    this.dynamicData.name = this.getRandomItem(DYNAMIC_TEXT.name[this.dynamicData.country]);
-                }
-            }
+        newUsers0to4days: {
+            text: `Welcome aboard! You have <b>${discountDaysRemaining.value} days left</b> to unlock all our Pro features with a 50% discount 🎉⌛`,
+            buttonText: 'Activate Discount',
+            link: 'https://secure.emailmeter.com/get-premium/select-product?discountCode=WELCOMETOEM50',
+            bgClass: 'has-background-blue-discount'
         },
-        handleScroll() {
-            let offset = 70;
-            if (document.body.scrollHeight - document.documentElement.clientHeight < offset) {
-                offset = (document.documentElement.clientHeight - document.body.scrollHeight) / 2;
-            }
-            this.$emit('top-bar-scroll', window.pageYOffset > offset);
-        },
-        sendEvent() {
-            window.dataLayer.push({
-                event: 'promoBarClick',
-                promoBarActive: this.isDynamic ? 'dynamicPromoBar' : this.selectedTopBar
-            });
-        },
-        getRandomItem(list) {
-            return list[Math.ceil(Math.random() * (list.length - 1))];
+        newUsers5to7days: {
+            text: `You’ve got <b>${discountDaysRemaining.value} day${discountDaysRemaining.value === 1 ? '' : 's'} left</b> to claim your 50% discount on Pro ⌛`,
+            buttonText: 'Claim Now',
+            link: 'https://secure.emailmeter.com/get-premium/select-product?discountCode=WELCOMETOEM50',
+            bgClass: 'has-background-blue-discount'
+        }
+    };
+    return staticBars[selectedTopBar.value];
+});
+
+const dynamicText = computed(() => {
+    if (isDynamic.value) {
+        if (Math.random() < 0.5) {
+            return `<p>${dynamicData.value.preAction} ${dynamicData.value.name} (${dynamicData.value.country[0].toUpperCase() + dynamicData.value.country.slice(1)}, ${
+                dynamicData.value.industry
+            }) <b>${dynamicData.value.usecase}</b></p>`;
+        } else {
+            return `<p>${dynamicData.value.name} (${dynamicData.value.country[0].toUpperCase() + dynamicData.value.country.slice(1)}, ${dynamicData.value.industry}) ${
+                dynamicData.value.postAction
+            } <b>${dynamicData.value.usecase}</b></p>`;
+        }
+    } else return null;
+});
+
+function changeText() {
+    for (const key of Object.keys(dynamicData.value)) {
+        if (key !== 'name') {
+            dynamicData.value[key] = getRandomItem(DYNAMIC_TEXT[key]);
+        } else {
+            dynamicData.value.name = getRandomItem(DYNAMIC_TEXT.name[dynamicData.value.country]);
         }
     }
-};
+}
+
+function handleScroll() {
+    let offset = 70;
+    if (document.body.scrollHeight - document.documentElement.clientHeight < offset) {
+        offset = (document.documentElement.clientHeight - document.body.scrollHeight) / 2;
+    }
+    emit('top-bar-scroll', window.pageYOffset > offset);
+}
+
+function sendEvent() {
+    window.dataLayer.push({
+        event: 'promoBarClick',
+        promoBarActive: isDynamic.value ? 'dynamicPromoBar' : selectedTopBar.value
+    });
+}
+
+function getRandomItem(list) {
+    return list[Math.ceil(Math.random() * (list.length - 1))];
+}
+
+onMounted(() => {
+    setTimeout(() => {
+        emit('top-bar-scroll', false);
+    }, 300);
+    window.addEventListener('scroll', handleScroll);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', handleScroll);
+});
 </script>
 
 <style lang="scss" scoped>

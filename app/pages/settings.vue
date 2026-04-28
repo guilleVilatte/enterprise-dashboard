@@ -7,13 +7,6 @@
     </div>
 </template>
 
-<script>
+<script setup>
 import SettingsNavigation from '../components/settings/settings_navigation.vue';
-
-export default {
-    name: 'Settings',
-    components: {
-        SettingsNavigation
-    }
-};
 </script>

@@ -14,92 +14,92 @@
     </div>
 </template>
 
-<script>
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import ClickOutside from 'vue-click-outside';
-export default {
-    name: 'DropDown',
-    directives: { ClickOutside },
-    props: {
-        options: {
-            type: Array,
-            required: true
-        },
-        selected: {
-            type: String,
-            default: null
-        },
-        field: {
-            type: String,
-            default: null
-        },
-        placeholder: {
-            type: String,
-            default: ''
-        },
-        activeSearch: {
-            type: Boolean,
-            default: false
-        }
+const vClickOutside = ClickOutside;
+const props = defineProps({
+    options: {
+        type: Array,
+        required: true
     },
-    data() {
-        return {
-            isOpen: false,
-            searchText: '',
-            searchInterval: null
-        };
+    selected: {
+        type: String,
+        default: null
     },
-    computed: {
-        cleanOptions() {
-            return this.options;
-        }
+    field: {
+        type: String,
+        default: null
     },
-    beforeUnmount() {
-        if (this.activeSearch) window.removeEventListener('keypress', this.keyPressListener);
+    placeholder: {
+        type: String,
+        default: ''
     },
-    mounted() {
-        if (this.activeSearch) {
-            document.addEventListener('keydown', this.keyPressListener);
-        }
-    },
-    methods: {
-        openDropdown() {
-            this.isOpen = !this.isOpen;
-            if (this.searchInterval) this.unsetDynamicinterval();
-        },
-        selectOption(option) {
-            this.isOpen = false;
-            this.$emit('select', option);
-        },
-        closeDropdown() {
-            this.isOpen = false;
-            if (this.searchInterval) this.unsetDynamicinterval();
-        },
-        setDynamicInterval() {
-            if (this.searchInterval) clearTimeout(this.searchInterval);
-            this.searchInterval = setInterval(() => {
-                this.searchText = '';
-            }, 2000);
-        },
-        unsetDynamicinterval() {
-            if (!this.isOpen) {
-                clearTimeout(this.searchInterval);
-            }
-        },
-        keyPressListener(e) {
-            this.setDynamicInterval();
-            const key = e.key;
-            this.searchText += key;
-            const optionList = document.querySelectorAll('.options');
-            for (const opt of optionList) {
-                const name = opt.textContent.slice(0, this.searchText.length);
-                if (name.toLowerCase() === this.searchText) {
-                    opt.scrollIntoView();
-                    break;
-                }
-            }
+    activeSearch: {
+        type: Boolean,
+        default: false
+    }
+});
+
+const emit = defineEmits(['select']);
+
+const isOpen = ref(false);
+const searchText = ref('');
+const searchInterval = ref(null);
+
+const cleanOptions = computed(() => props.options);
+
+function unsetDynamicinterval() {
+    if (!isOpen.value) {
+        clearTimeout(searchInterval.value);
+    }
+}
+
+function openDropdown() {
+    isOpen.value = !isOpen.value;
+    if (searchInterval.value) unsetDynamicinterval();
+}
+
+function selectOption(option) {
+    isOpen.value = false;
+    emit('select', option);
+}
+
+function closeDropdown() {
+    isOpen.value = false;
+    if (searchInterval.value) unsetDynamicinterval();
+}
+
+function setDynamicInterval() {
+    if (searchInterval.value) clearTimeout(searchInterval.value);
+    searchInterval.value = setInterval(() => {
+        searchText.value = '';
+    }, 2000);
+}
+
+function keyPressListener(e) {
+    setDynamicInterval();
+    const key = e.key;
+    searchText.value += key;
+    const optionList = document.querySelectorAll('.options');
+    for (const opt of optionList) {
+        const name = opt.textContent.slice(0, searchText.value.length);
+        if (name.toLowerCase() === searchText.value) {
+            opt.scrollIntoView();
+            break;
         }
     }
-};
+}
+
+onMounted(() => {
+    if (props.activeSearch) {
+        document.addEventListener('keydown', keyPressListener);
+    }
+});
+
+onBeforeUnmount(() => {
+    if (props.activeSearch) window.removeEventListener('keypress', keyPressListener);
+});
 </script>
 <style scoped lang="scss">
 $primary-500: #2e72f3;

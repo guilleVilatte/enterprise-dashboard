@@ -90,14 +90,23 @@
     </nav>
 </template>
 
-<script>
-import { mapGetters, mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import logoSvg from '../../../resources/static/images/logo.svg';
 import logoIconSvg from '../../../resources/static/images/logo_icon.svg';
 import logoIconWhiteSvg from '../../../resources/static/images/logo_icon_white.svg';
 import logoWhiteSvg from '../../../resources/static/images/logo_white.svg';
 import ProductPill from './product_pill.vue';
+
+const props = defineProps({
+    batchLoad: {
+        type: Boolean,
+        default: false
+    }
+});
 
 const LOGO = {
     logo: logoSvg,
@@ -106,55 +115,45 @@ const LOGO = {
     white_mobile: logoIconWhiteSvg
 };
 
-export default {
-    name: 'EmHeader',
-    components: { ProductPill },
-    props: {
-        batchLoad: {
-            type: Boolean,
-            default: false
-        }
-    },
-    data() {
-        return {
-            isMenuActive: false
-        };
-    },
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapGetters(['isMobileOrTablet', 'isMobile']),
-        ...mapGetters('user', ['isTeam']),
-        ...mapGetters('billing', ['isPro']),
-        ...mapGetters('filter', ['pathToFilteredPath']),
-        canMyAccountBilling() {
-            return this.user.permissions(this.$em.constants.USER_PERMISSIONS.canMyAccountBilling);
-        },
-        logo() {
-            if (!this.isMobile) {
-                if (this.batchLoad) return LOGO.white_logo;
-                else return LOGO.logo;
-            } else {
-                if (this.batchLoad) return LOGO.white_mobile;
-                return LOGO.mobile;
-            }
-        },
-        reportDefault() {
-            if (this.isPro || this.isTeam || this.user.isTrial || this.user.isTeamMember) return this.$em.constants.PAGE_PATHS.custom;
-            else return this.$em.constants.PAGE_PATHS.monthly;
-        }
-    },
-    methods: {
-        burgerClick() {
-            this.isMenuActive = !this.isMenuActive;
-        },
-        goToPage(path) {
-            this.isMenuActive = false;
-            this.$router.push({
-                path: path
-            });
-        }
+const store = useStore();
+const router = useRouter();
+const instance = getCurrentInstance();
+const em = instance?.proxy?.$em;
+
+const isMenuActive = ref(false);
+
+const user = computed(() => store.state.user.user);
+const isMobileOrTablet = computed(() => store.getters.isMobileOrTablet);
+const isMobile = computed(() => store.getters.isMobile);
+const isTeam = computed(() => store.getters['user/isTeam']);
+const isPro = computed(() => store.getters['billing/isPro']);
+const pathToFilteredPath = computed(() => store.getters['filter/pathToFilteredPath']);
+
+const canMyAccountBilling = computed(() => user.value.permissions(em.constants.USER_PERMISSIONS.canMyAccountBilling));
+
+const logo = computed(() => {
+    if (!isMobile.value) {
+        if (props.batchLoad) return LOGO.white_logo;
+        else return LOGO.logo;
+    } else {
+        if (props.batchLoad) return LOGO.white_mobile;
+        return LOGO.mobile;
     }
-};
+});
+
+const reportDefault = computed(() => {
+    if (isPro.value || isTeam.value || user.value.isTrial || user.value.isTeamMember) return em.constants.PAGE_PATHS.custom;
+    else return em.constants.PAGE_PATHS.monthly;
+});
+
+function burgerClick() {
+    isMenuActive.value = !isMenuActive.value;
+}
+
+function goToPage(path) {
+    isMenuActive.value = false;
+    router.push({ path });
+}
 </script>
 
 <style lang="scss" scoped>

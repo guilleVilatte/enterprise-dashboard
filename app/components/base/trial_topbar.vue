@@ -10,25 +10,25 @@
     </div>
 </template>
 
-<script>
+<script setup>
 import dayjs from 'dayjs';
-import { mapGetters } from 'vuex';
+import { computed } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-    computed: {
-        ...mapGetters('billing', ['daysLeft', 'subscriptionPeriodEnd']),
-        ...mapGetters('user', ['isTeam']),
-        text() {
-            if (this.isTeam) return `Subscribe before ${dayjs.unix(this.subscriptionPeriodEnd).format('MM/DD/YYYY')} to keep access to your Team dashboard`;
-            return `Subscribe to continue enjoying all the features before ${dayjs.unix(this.subscriptionPeriodEnd).format('MM/DD/YYYY')}`;
-        }
-    },
-    methods: {
-        ctaClick() {
-            window.dataLayer.push({ event: 'marqueeUpgradeClick' });
-        }
-    }
-};
+const store = useStore();
+
+const daysLeft = computed(() => store.getters['billing/daysLeft']);
+const subscriptionPeriodEnd = computed(() => store.getters['billing/subscriptionPeriodEnd']);
+const isTeam = computed(() => store.getters['user/isTeam']);
+
+const text = computed(() => {
+    if (isTeam.value) return `Subscribe before ${dayjs.unix(subscriptionPeriodEnd.value).format('MM/DD/YYYY')} to keep access to your Team dashboard`;
+    return `Subscribe to continue enjoying all the features before ${dayjs.unix(subscriptionPeriodEnd.value).format('MM/DD/YYYY')}`;
+});
+
+function ctaClick() {
+    window.dataLayer.push({ event: 'marqueeUpgradeClick' });
+}
 </script>
 
 <style lang="scss" scoped>

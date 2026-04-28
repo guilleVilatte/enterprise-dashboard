@@ -6,8 +6,10 @@
     </div>
 </template>
 
-<script>
-import { mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import { useStore } from 'vuex';
 
 import PAGE_NAMES from '../../router/pages';
 import Notification from '../notifications/notification.vue';
@@ -16,54 +18,55 @@ import { NotificationData } from '../notifications/notification_data';
 
 const DEFAULT_TIMELAPSE = 5000;
 
-export default {
-    name: 'Notifications',
-    components: { Notification, NotificationBatch },
-    data() {
-        return {
-            notificationsData: [],
-            scroll: 0
-        };
-    },
-    computed: {
-        ...mapState('user', ['user']),
-        topMargin() {
-            let routeName = this.$route?.name;
-            if (!routeName) {
-                routeName = this.$route?.matched?.find(({ name }) => name)?.name;
-            }
-            if (routeName && [PAGE_NAMES.report, PAGE_NAMES.settings].includes(routeName) && !this.user?.isTrial) {
-                return 3;
-            } else {
-                return 0;
-            }
-        }
-    },
-    beforeMount() {
-        this.$bus.on(this.$bus.events.notification, this.onNotification);
-        document.addEventListener('scroll', () => {
-            this.scroll = document.documentElement.scrollTop * 0.7;
-        });
-    },
-    beforeUnmount() {
-        this.$bus.off(this.$bus.events.notification, this.onNotification);
-    },
-    methods: {
-        onNotification(data) {
-            const notificationData = new NotificationData(data);
-            this.notificationsData.push(notificationData);
-            const timeLapse = data.timeLapse ?? DEFAULT_TIMELAPSE;
-            if (timeLapse > 0) {
-                setTimeout(() => {
-                    this.onClose(notificationData.key);
-                }, timeLapse);
-            }
-        },
-        onClose(key) {
-            this.notificationsData = this.notificationsData.filter((n) => n.key !== key);
-        }
+const store = useStore();
+const route = useRoute();
+const instance = getCurrentInstance();
+const bus = instance?.proxy?.$bus;
+
+const notificationsData = ref([]);
+const scroll = ref(0);
+const user = computed(() => store.state.user.user);
+
+const topMargin = computed(() => {
+    let routeName = route?.name;
+    if (!routeName) {
+        routeName = route?.matched?.find(({ name }) => name)?.name;
     }
-};
+    if (routeName && [PAGE_NAMES.report, PAGE_NAMES.settings].includes(routeName) && !user.value?.isTrial) {
+        return 3;
+    } else {
+        return 0;
+    }
+});
+
+function onNotification(data) {
+    const notificationData = new NotificationData(data);
+    notificationsData.value.push(notificationData);
+    const timeLapse = data.timeLapse ?? DEFAULT_TIMELAPSE;
+    if (timeLapse > 0) {
+        setTimeout(() => {
+            onClose(notificationData.key);
+        }, timeLapse);
+    }
+}
+
+function onClose(key) {
+    notificationsData.value = notificationsData.value.filter((n) => n.key !== key);
+}
+
+function onScroll() {
+    scroll.value = document.documentElement.scrollTop * 0.7;
+}
+
+onMounted(() => {
+    bus?.on(bus.events.notification, onNotification);
+    document.addEventListener('scroll', onScroll);
+});
+
+onBeforeUnmount(() => {
+    bus?.off(bus.events.notification, onNotification);
+    document.removeEventListener('scroll', onScroll);
+});
 </script>
 
 <style lang="scss" scoped>

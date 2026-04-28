@@ -22,69 +22,90 @@
     </div>
 </template>
 
-<script>
-import { mapGetters, mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import ReferralApi from '../api/referral_api';
 import spinner from '../components/base/spinner.vue';
 import ReferralHeader from '../components/referral/header/header.vue';
 import ReferralInvite from '../components/referral/invite/invite.vue';
-import ReferralSendInvitationMixin from '../components/referral/mixins/referral_send_invitation_mixin';
 import ReferralFeatures from '../components/referral/referral_features.vue';
 import ReferralTutorial from '../components/referral/referral_tutorial.vue';
 import PAGE_NAMES from '../router/pages';
 import Log from '../utils/log';
 
-export default {
-    name: 'ReferralMain',
-    components: {
-        ReferralHeader,
-        ReferralFeatures,
-        ReferralInvite,
-        ReferralTutorial,
-        spinner
-    },
-    mixins: [ReferralSendInvitationMixin],
-    data() {
-        return {
-            activateButtonEnabled: true
-        };
-    },
-    computed: {
-        ...mapState('user', ['user']),
-        ...mapState('referral', ['premiumJustEnded', 'invitations', 'purchases', 'suggestions']),
-        ...mapGetters('referral', ['isPremiumReferral', 'premiumReferralRemainingSeconds'])
-    },
-    beforeRouteEnter(to, from, next) {
-        next((vm) => {
-            const canReferral = vm.user.permissions(vm.$em.constants.USER_PERMISSIONS.canReferralProgram) && vm.$waffle.switch_is_active('referral_program');
-            if (canReferral) vm.$bus.on(vm.$bus.events.resendReferralEmail, vm.sendInvitation);
-            else next('/');
+const store = useStore();
+const router = useRouter();
+const instance = getCurrentInstance();
+const em = instance?.proxy?.$em;
+const waffle = instance?.proxy?.$waffle;
+const bus = instance?.proxy?.$bus;
+
+const activateButtonEnabled = ref(true);
+const user = computed(() => store.state.user.user);
+const premiumJustEnded = computed(() => store.state.referral.premiumJustEnded);
+const invitations = computed(() => store.state.referral.invitations);
+const purchases = computed(() => store.state.referral.purchases);
+const suggestions = computed(() => store.state.referral.suggestions);
+const isPremiumReferral = computed(() => store.getters['referral/isPremiumReferral']);
+const premiumReferralRemainingSeconds = computed(() => store.getters['referral/premiumReferralRemainingSeconds']);
+
+function sendInvitation(email, cb, campaign) {
+    ReferralApi.createInvitation(email, campaign)
+        .then(() => {
+            bus.emit(bus.events.notification, {
+                notificationStatus: 'success',
+                text: `Invitation sent successfully to ${email}`,
+                hasClose: false
+            });
+            if (cb) cb(true);
+        })
+        .catch((err) => {
+            let notificationText = `Error sending invitation to ${email}`;
+            if (err.sentTo) notificationText = err.sentTo[0];
+            bus.emit(bus.events.notification, {
+                notificationStatus: 'danger',
+                text: notificationText,
+                hasClose: false
+            });
+            Log.error(new Error('Error while inviting (referral program)'), { ...err.debug });
+            if (cb) cb(false);
         });
-    },
-    beforeUnmount() {
-        this.$bus.off(this.$bus.events.resendReferralEmail, this.sendInvitation);
-    },
-    methods: {
-        activatePremium() {
-            this.activateButtonEnabled = false;
-            ReferralApi.redeemPremium()
-                .then(() => {
-                    this.$store.dispatch('user/fetchUser').then(() => {
-                        const canReferralProgram = this.user.permissions(this.$em.constants.USER_PERMISSIONS.canReferralProgram);
-                        if (!canReferralProgram) this.$router.push({ name: PAGE_NAMES.report });
-                    });
-                    this.$store.dispatch('referral/fetchStatus');
-                    this.activateButtonEnabled = true;
-                })
-                .catch(({ debug }) => {
-                    this.$bus.emit(this.$bus.events.notification, {
-                        notificationStatus: 'danger',
-                        text: 'There was an error activating your Pro'
-                    });
-                    Log.error(new Error('Unable to activate Pro (referral program)'), { ...debug });
-                });
-        }
+}
+
+function activatePremium() {
+    activateButtonEnabled.value = false;
+    ReferralApi.redeemPremium()
+        .then(() => {
+            store.dispatch('user/fetchUser').then(() => {
+                const canReferralProgram = user.value.permissions(em.constants.USER_PERMISSIONS.canReferralProgram);
+                if (!canReferralProgram) router.push({ name: PAGE_NAMES.report });
+            });
+            store.dispatch('referral/fetchStatus');
+            activateButtonEnabled.value = true;
+        })
+        .catch(({ debug }) => {
+            bus.emit(bus.events.notification, {
+                notificationStatus: 'danger',
+                text: 'There was an error activating your Pro'
+            });
+            Log.error(new Error('Unable to activate Pro (referral program)'), { ...debug });
+            activateButtonEnabled.value = true;
+        });
+}
+
+onMounted(() => {
+    const canReferral = user.value.permissions(em.constants.USER_PERMISSIONS.canReferralProgram) && waffle.switch_is_active('referral_program');
+    if (!canReferral) {
+        router.replace('/');
+        return;
     }
-};
+    bus.on(bus.events.resendReferralEmail, sendInvitation);
+});
+
+onBeforeUnmount(() => {
+    bus.off(bus.events.resendReferralEmail, sendInvitation);
+});
 </script>

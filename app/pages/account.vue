@@ -5,44 +5,42 @@
     </section>
 </template>
 
-<script>
-import { mapState } from 'vuex';
+<script setup>
+import { computed, getCurrentInstance, onMounted, ref } from 'vue';
+import { onBeforeRouteUpdate, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import Invoices from '../components/account/invoices.vue';
 import MyAccount from '../components/account/my_account.vue';
 
-function handleUrlChange(vm, from, next) {
-    const canMyAccountBilling = vm.user.permissions(vm.$em.constants.USER_PERMISSIONS.canMyAccountBilling);
-    const isPremiumTrial = vm.user.isTrial;
+const store = useStore();
+const router = useRouter();
+const instance = getCurrentInstance();
+const em = instance?.proxy?.$em;
 
-    if (!canMyAccountBilling && !isPremiumTrial) {
-        next('/report');
-    }
+const shouldSeePage = ref(false);
+const user = computed(() => store.state.user.user);
 
-    vm.shouldSeePage = true;
+function canSeeAccount() {
+    const canMyAccountBilling = user.value.permissions(em.constants.USER_PERMISSIONS.canMyAccountBilling);
+    const isPremiumTrial = user.value.isTrial;
+    return canMyAccountBilling || isPremiumTrial;
 }
 
-export default {
-    components: {
-        MyAccount,
-        Invoices
-    },
-    data() {
-        return {
-            shouldSeePage: false
-        };
-    },
-    computed: {
-        ...mapState('user', ['user'])
-    },
-    beforeRouteEnter(to, from, next) {
-        next((vm) => {
-            handleUrlChange(vm, from, next);
-        });
-    },
-    beforeRouteUpdate(to, from, next) {
-        handleUrlChange(this, from, next);
-        next();
+onMounted(() => {
+    if (!canSeeAccount()) {
+        router.replace('/report');
+        return;
     }
-};
+    shouldSeePage.value = true;
+});
+
+onBeforeRouteUpdate(() => {
+    if (!canSeeAccount()) {
+        shouldSeePage.value = false;
+        return '/report';
+    }
+    shouldSeePage.value = true;
+    return true;
+});
 </script>

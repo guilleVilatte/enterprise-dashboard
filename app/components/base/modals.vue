@@ -33,7 +33,9 @@
     </transition>
 </template>
 
-<script>
+<script setup>
+import { getCurrentInstance, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+
 import MODALS_ENUM from '../../utils/modals_enum';
 import Benchmark from '../modals/benchmark.vue';
 import CustomMetricModal from '../modals/custom_metric.vue';
@@ -52,70 +54,51 @@ import TeamConfirmInvitations from '../modals/team/confirm_team_invitations.vue'
 import TeamDeleteMember from '../modals/team/delete_member.vue';
 import TeamUserInvitation from '../modals/team/user_invitation.vue';
 
-export default {
-    name: 'Modals',
-    components: {
-        AccountDeleteConfim,
-        CustomMetricModal,
-        EditBillingInfo,
-        EditPaymentMethod,
-        EnterpriseBait,
-        FreeTrialModal,
-        PaywallHub,
-        ReactivatePlan,
-        ReferralInvitations,
-        TeamCancelInvitation,
-        TeamConfirmInvitations,
-        TeamDeleteMember,
-        TeamUserInvitation,
-        ExtensionModal,
-        Benchmark,
-        PersonalOnboarding
-    },
-    data() {
-        return {
-            display: false,
-            activeModal: undefined,
-            MODALS_ENUM: MODALS_ENUM,
-            modalData: {}
-        };
-    },
-    watch: {
-        display: function () {
-            this.$emit('lock-scroll');
-        }
-    },
-    beforeMount() {
-        this.$bus.on(this.$bus.events.showModal, this.openModal);
-        this.$bus.on(this.$bus.events.closeModal, this.closeModal);
-        window.addEventListener('keydown', this.onKeyPress);
-    },
-    beforeUnmount() {
-        this.$bus.off(this.$bus.events.showModal, this.openModal);
-        this.$bus.off(this.$bus.events.closeModal, this.closeModal);
-        window.removeEventListener('keydown', this.onKeyPress);
-    },
-    methods: {
-        openModal(modal, modalData) {
-            if (modalData) this.modalData = modalData;
-            this.activeModal = modal;
-            this.display = true;
-        },
-        closeModal() {
-            this.modalData = {};
-            this.display = false;
-            this.activeModal = null;
-        },
-        onKeyPress(e) {
-            if (e.key === 'Escape') {
-                this.closeModal();
-            }
-        },
-        onBackgroundClick() {
-            if (![MODALS_ENUM.teamUserInvitation, MODALS_ENUM.benchmark].includes(this.activeModal)) this.display = false;
-        }
+const emit = defineEmits(['lock-scroll']);
+const instance = getCurrentInstance();
+const bus = instance?.proxy?.$bus;
+
+const display = ref(false);
+const activeModal = ref(undefined);
+const modalData = ref({});
+
+watch(display, () => {
+    emit('lock-scroll');
+});
+
+function openModal(modal, incomingModalData) {
+    if (incomingModalData) modalData.value = incomingModalData;
+    activeModal.value = modal;
+    display.value = true;
+}
+
+function closeModal() {
+    modalData.value = {};
+    display.value = false;
+    activeModal.value = null;
+}
+
+function onKeyPress(e) {
+    if (e.key === 'Escape') {
+        closeModal();
     }
-};
+}
+
+function onBackgroundClick() {
+    if (![MODALS_ENUM.teamUserInvitation, MODALS_ENUM.benchmark].includes(activeModal.value)) display.value = false;
+}
+
+onMounted(() => {
+    bus.on(bus.events.showModal, openModal);
+    bus.on(bus.events.closeModal, closeModal);
+    window.addEventListener('keydown', onKeyPress);
+});
+
+onBeforeUnmount(() => {
+    bus.off(bus.events.showModal, openModal);
+    bus.off(bus.events.closeModal, closeModal);
+    window.removeEventListener('keydown', onKeyPress);
+});
 </script>
 
 <style lang="scss" scoped>
